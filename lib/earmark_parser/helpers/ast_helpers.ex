@@ -43,8 +43,8 @@ defmodule EarmarkParser.Helpers.AstHelpers do
     []
   end
 
-  def augment_tag_with_ial([any], _atts, src) do
-    [any <> src]
+  def augment_tag_with_ial([text | tags], _atts, src) when is_binary(text) do
+    [text <> src | tags]
   end
 
   @doc false
