@@ -33,7 +33,10 @@ defmodule Test.Acceptance.Ast.InlineIalTest do
       {["> code {:.not-classy}", "> still code"],
        [{"blockquote", [], [{"p", [], ["code {:.not-classy}\nstill code"], %{}}], %{}}]},
       {"-- {:.hello}", [{"p", [], ["-- {:.hello}"], %{}}]},
-      {"--- {:.hello}", [{"p", [], ["--- {:.hello}"], %{}}]}
+      {"--- {:.hello}", [{"p", [], ["--- {:.hello}"], %{}}]},
+      {"hello\\}{:.hello}", [{"p", [], ["hello}{:.hello}"], %{}}]},
+      {"*hello* world\\*{:.hello}", [{"p", [], [{"em", [], ["hello"], %{}}, " world*{:.hello}"], %{}}]},
+      {"hello\\\nworld\\}{:.hello}", [{"p", [], ["hello", {"br", [], [], %{}}, "world}{:.hello}"], %{}}]}
     ]
 
     data
