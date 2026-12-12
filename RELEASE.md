@@ -5,6 +5,14 @@
 
 - [Parsing HTML]
 
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.47 2026-12-12
+
+- [PR #178](https://github.com/RobertDober/earmark_parser/pull/178) Keep an inline IAL as text after an escaped character
+Kudos to [Logan Besecker](https://github.com/lbesecker195)
+
+- [PR #175](https://github.com/RobertDober/earmark_parser/pull/175) Preserve code span whitespace
+Kudos to [Lukas Backström](https://github.com/garazdawi)
+
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.46 2026-07-17
 
 - Replacing \u0000 chars with \ufffd in output
