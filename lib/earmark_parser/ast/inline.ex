@@ -53,7 +53,8 @@ defmodule EarmarkParser.Ast.Inline do
       #
       converter_for_strikethrough_gfm: &converter_for_strikethrough_gfm/1,
       converter_for_strong: &converter_for_strong/1,
-      converter_for_em: &converter_for_em/1,
+      converter_for_us_em: &converter_for_us_em/1,
+      converter_for_star_em: &converter_for_star_em/1,
       # only for option sub_sup
       converter_for_sub: &converter_for_sub/1,
       converter_for_sup: &converter_for_sup/1,
@@ -204,11 +205,35 @@ defmodule EarmarkParser.Ast.Inline do
     end
   end
 
+  def converter_for_us_em({src, _, _, _} = conv_tuple) do
+  end
   def converter_for_em({src, _, _, _} = conv_tuple) do
-    emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}
+    # emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}
+    # emphasis_rgx = ~r{
+    #   \A\b_((?:__|[\s\S])+?)_\b
+    #   |
+    #   \A\*((?:\*\*|[\s\S])+?)\*(?!\*)
+    # }x
 
-    if match = Regex.run(emphasis_rgx, src) do
+    emphasis_rgx = ~r{
+      \A_((?:__|[\s\S])+?)_\b
+      |
+      \A\*((?:\*\*|[\s\S])+?)\*(?!\*)
+    }x
+
+    emph_us_rgx = ~r{
+      \A _ ((?:__|[\s\S])+?)_
+    }x
+
+    if match = Regex.run(emph_us_rgx, src) do
+      IO.inspect(match, label: "\nmatch")
+      rest = behead(src, match)
+      if 
       _converter_for_simple_tag(conv_tuple, match, "em")
+    else
+      if match = Regex.run(emphasis_rgx, src) do
+        _converter_for_simple_tag(conv_tuple, match, "em")
+      end
     end
   end
 

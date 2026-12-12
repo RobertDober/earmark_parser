@@ -7,6 +7,8 @@
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.47 2026-12-12
 
+- Fixed [issue #176](https://github.com/RobertDober/earmark_parser/issues/176) SystemLimitError in regexp
+
 - [PR #178](https://github.com/RobertDober/earmark_parser/pull/178) Keep an inline IAL as text after an escaped character
 Kudos to [Logan Besecker](https://github.com/lbesecker195)
 
