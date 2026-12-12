@@ -12,6 +12,14 @@ defmodule EarmarkParser.Helpers.StringHelpers do
   def behead(str, leading_string) do
     behead(str, String.length(leading_string))
   end
+
+  @doc false
+  def parse_first(<<first::utf8, tail::binary>>, pattern, fun) do
+    first_as_str = IO.chardata_to_string([first])
+    if Regex.run(pattern, first_as_str) do
+      fun.(first, tail)
+    end
+  end
 end
 
 # SPDX-License-Identifier: Apache-2.0
