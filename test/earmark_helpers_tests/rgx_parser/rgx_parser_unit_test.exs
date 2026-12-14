@@ -11,5 +11,11 @@ defmodule Test.EarmarkHelpersTests.RgxParser.RgxParserUnitTest do
       assert many(~r{\A[[:digit:]]}, "23") == {"", "23"}
     end
   end
+
+  describe "utf8" do
+    test "été" do
+      assert parse("é", "été") == {"té", "é"}
+    end
+  end
 end
 # SPDX-License-Identifier: Apache-2.0

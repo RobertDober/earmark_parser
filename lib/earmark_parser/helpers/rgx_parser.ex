@@ -45,49 +45,61 @@ defmodule EarmarkParser.Helpers.RgxParser do
   of combinators with a _parser_, that is a function taking a string and returning a `resul_t()`
   tuple
 
+  The best way to have anchored, multiline string and utf8 compliant regexen is to pass in a string which will be
+  combined as follows.
+
+  ```elixir
+    s -> Regex.compile!("\A#{s}", "um")
+  ```
+  Pass in a regex if you are afraid of the performance hit of the compilation, note however if you create a parser
+  with a capture (implicit and explicit) the compilation happens only once for this parser.
+
+  - Safest and easiest way to parse/create a parser, pass in a string
+
+      iex(3)> parse("é", "été")
+      {"té", "é"}
+
+  **N.B** that even multiline strings are anchored
+
+      iex(4)> parse("[[:alnum:]]+", "c'est\nla vie")
+      {"'est\nla vie", "c"}
+
+
   - Rgx must be anchored at the beginning `\A` or `^` should do the trick, if you do not anchor
     the rgx unexpected things might happen.
 
-      iex(3)> parse(~r{\A[[:alnum:]]+}, "hello world")
+      iex(5)> parse(~r{\A[[:alnum:]]+}, "hello world")
       {" world", "hello"}
 
-      iex(4)> parse(~r{\A[[:alnum:]]+}, " world")
+      iex(6)> parse(~r{\A[[:alnum:]]+}, " world")
       nil
 
   - If we use an atom it will just be compiled into a posix charclass, therefore the two following examples are
     identical to the two above
 
-      iex(5)> parse(:alnum, "a")
+      iex(7)> parse(:alnum, "a")
       {"", "a"}
 
 
-      iex(6)> parse(:alnum, " ")
+      iex(8)> parse(:alnum, " ")
       nil
 
    - However we can use a function to parse too 
 
-      iex(7)> parser = &parse(:alnum, &1) 
-      ...(7)> parse(parser, "monde")
+      iex(9)> parser = &parse(:alnum, &1) 
+      ...(9)> parse(parser, "monde")
       {"onde", "m"}
-
-   - As a convience all the **public** functions in this module return
-     a partial application to themselves if input is missing, hence the 
-     above also can be written as follows
-
-      iex(8)> parse(parse(:alnum), "yeah")
-      {"eah", "y"} 
-
   """
-  @spec parse(pattern_t()) :: parser_t()
-  def parse(rgx) do
-    &parse(rgx, &1)
-  end
-
   @spec parse(pattern_t(), binary()) :: result_t()
   def parse(rgx, input)
 
+  def parse(str, input) when is_binary(str) do
+    rgx = Regex.compile!("\\A#{str}", "mu")
+    _parse_rgx(rgx, input)
+  end
+
   def parse(rgx, input) when is_atom(rgx) do
-    parse(~r{\A[[:#{rgx}:]]}, input)
+    parse(~r{\A[[:#{rgx}:]]}mu, input)
   end
 
   def parse(%Regex{} = rgx, input) do
@@ -101,13 +113,46 @@ defmodule EarmarkParser.Helpers.RgxParser do
     fun.(input)
   end
 
+  defp _parse_rgx(rgx, input) do
+    case Regex.run(rgx, input) do
+      [match | _] -> {behead(input, match), match}
+      nil -> nil
+    end
+  end
+
+  @doc ~S"""
+
+  As a convience all the **public** functions in this module return
+  a partial application to themselves if input is missing, hence the 
+  above also can be written as follows
+
+      iex(10)> parse(parse(:alnum), "yeah")
+      {"eah", "y"} 
+
+  """
+  @spec parse(pattern_t()) :: parser_t()
+  def parsr(rgx)
+
+  def parsr(str) when is_binary(str) do
+    rgx = Regex.compile!("\\A#{str}", "mu")
+    &_parse_rgx(rgx, &1)
+  end
+
+  def parse(atom) when is_atom(atom) do
+    &_parse_rgx(~r{\A[[:#{atom}:]]}mu, &1)
+  end
+
+  def parse(rgx) do
+    &parse(rgx, &1)
+  end
+
   @doc ~S"""
   Exactly like `parse` but ignores parsed part
 
-      iex(9)> ignore(:space, " hello")
+      iex(11)> ignore(:space, " hello")
       {"hello", ""}
 
-      iex(10)> ignore(:space, "hello")
+      iex(12)> ignore(:space, "hello")
       nil
     
   """
@@ -123,7 +168,7 @@ defmodule EarmarkParser.Helpers.RgxParser do
   Again just returning the parser, corresponding to the capture
 
 
-      iex(11)> ignore(:space).(" ")
+      iex(13)> ignore(:space).(" ")
       {"", ""}
 
   """
@@ -135,30 +180,30 @@ defmodule EarmarkParser.Helpers.RgxParser do
   @doc """
   Like a peg combinator many
 
-      iex(12)> many(~r{\\A[[:digit:]]}, "12")
+      iex(14)> many(~r{\\A[[:digit:]]}, "12")
       {"", "12"}
 
   we can express posix simply with an atom
 
-      iex(13)> many(:alnum, "4medable TM: Stromae")
+      iex(15)> many(:alnum, "4medable TM: Stromae")
       {" TM: Stromae", "4medable"}
 
   we need at least one match
 
-      iex(14)> many(:digit, "hello")
+      iex(16)> many(:digit, "hello")
       nil
 
   we can set min to 0 however
 
-      iex(15)> many(:digit, "hello", min: 0)
+      iex(17)> many(:digit, "hello", min: 0)
       {"hello", ""}
 
   or we can set it higher
 
-      iex(16)> many(:digit, "42", min: 2)
+      iex(18)> many(:digit, "42", min: 2)
       {"", "42"}
 
-      iex(17)> many(:digit, "4 2", min: 2)
+      iex(19)> many(:digit, "4 2", min: 2)
       nil
 
   """
@@ -210,7 +255,7 @@ defmodule EarmarkParser.Helpers.RgxParser do
 
   defp _many_up_to(rgx, input, min, stop_at, discard, result \\ [])
   # If we run into end of input without having seen the stop at we must fail
-  defp _many_up_to(rgx, "", _, _, _, _) do
+  defp _many_up_to(_, "", _, _, _, _) do
     nil
   end
 
@@ -249,7 +294,7 @@ defmodule EarmarkParser.Helpers.RgxParser do
   @doc ~S"""
   Succeeds with the first optional parser
 
-      iex(18)> opt([:digit, :blank], " 4")
+      iex(20)> opt([:digit, :blank], " 4")
       {"4", " "}
 
   """
@@ -274,22 +319,22 @@ defmodule EarmarkParser.Helpers.RgxParser do
   @doc ~S"""
   Only succeeds if all patterns match in sequence
 
-      iex(19)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_a")
+      iex(21)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_a")
       {"", "_a"}
 
-      iex(20)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_a4 rest")
+      iex(22)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_a4 rest")
       {" rest", "_a4"}
 
-      iex(21)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_4 rest")
+      iex(23)> seq([~r{\A_}, :alpha, ~r{\A[[:alnum:]]*}], "_4 rest")
       nil
 
   Sometimes we need `many` instead of repetion, either because we want the regexen not
   to become overly complicated or because we need to avoid a `SystemLimitError`
 
-      iex(22)> name_parser = seq([:alpha, many0(
-      ...(22)>   opt([:alnum, ~r{\A_}]))]) 
-      ...(22)> assert name_parser.("a") == {"", "a"}
-      ...(22)> assert name_parser.("a_3!") == {"!", "a_3"}
+      iex(24)> name_parser = seq([:alpha, many0(
+      ...(24)>   opt([:alnum, ~r{\A_}]))]) 
+      ...(24)> assert name_parser.("a") == {"", "a"}
+      ...(24)> assert name_parser.("a_3!") == {"!", "a_3"}
 
   """
   @spec seq(list(pattern_t()), String.t(), list()) :: result_t()
