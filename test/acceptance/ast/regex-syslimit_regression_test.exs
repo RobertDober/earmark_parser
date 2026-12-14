@@ -10,6 +10,7 @@ defmodule Test.Acceptance.Ast.RegexSyslimitRegressionTest do
     end
 
     test "and this" do
+      #                          1234
       {:ok, ast, []} = as_ast("*a****b")
       assert ast == [{"p", [], [{"em", [], ["a", {"em", [], ["*"], %{}}], %{}}, "b"], %{}}]
     end

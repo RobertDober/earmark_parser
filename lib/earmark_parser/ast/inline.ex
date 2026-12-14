@@ -206,43 +206,32 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_em({src, _, _, _} = conv_tuple) do
-    # emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}
-    # emphasis_rgx = ~r{
-    #   \A \b_ ((?:__|[\s\S])+?) _ \b
-    #   |
-    #   ^ \* ((?:\*\*|[\s\S])+?) \* (?!\*)
-    # }x
-
     ul_em_parser =
-      P.seq([~r{\A\b}u, P.ignore(~r{\A_}u),
+      P.seq([
+        P.ignore("_"),
         &P.many_up_to(
-          P.opt([~r{\A__}u, ~r{\A\s}u, ~r{\A\S}u]), &1, stop_at: ~r{\A_\b}u, discard: true)]
-      )
+          P.opt(["__", "."]),
+          &1,
+          stop_at: "_\\b",
+          discard: true
+        )
+      ])
 
-    star_rgx = ~r{
-      ^ \* ((?:\*\*|[\s\S])+?) \* (?!\*)
-    }x
+    star_em_parser =
+      P.seq([
+        P.ignore("\\*"),
+        &P.many_up_to(
+          P.opt(["\\*\\*", "."]),
+          &1,
+          stop_at: "\\*(?!\\*)",
+          discard: true
+        )
+      ])
 
-    case ul_em_parser.(src) do
-      nil -> if match = Regex.run(star_rgx, src) do
-              _converter_for_simple_tag(conv_tuple, match, "em")
-             end
+    case P.parse(P.opt([ul_em_parser, star_em_parser]), src) do
+      nil -> nil
       parsed -> _converter_for_parsed_simple_tag(conv_tuple, parsed, "em")
     end
-
-    # emphasis_parser =
-    #   P.opt([
-    #     P.seq([
-    #       P.ignore(~r{\A\b}, 
-    #     ]),
-    #     P.seq([])
-    #   ])
-
-    # case Regex.run(emphasis_rgx, src) do
-    #   [match] -> _converter_for_parsed_simple_tag(conv_tuple, {match, behead(src, match)}, "em")
-    #   nil -> nil
-    #   match -> _converter_for_simple_tag(conv_tuple, match, "em")
-    # end
   end
 
   def converter_for_sub({src, _, %{options: %{sub_sup: true}}, _} = conv_tuple) do
@@ -301,12 +290,12 @@ defmodule EarmarkParser.Ast.Inline do
 
   def converter_for_code({src, lnb, context, use_linky?}) do
     code = ~r{^
-    (`+)		# $1 = Opening run of `
-    (.+?)		# $2 = The code block
-    (?<!`)
-    \1			# Matching closer
-    (?!`)
-  }xs
+      (`+)		# $1 = Opening run of `
+      (.+?)		# $2 = The code block
+      (?<!`)
+      \1			# Matching closer
+      (?!`)
+    }xs
 
     if match = Regex.run(code, src) do
       [match, _, content] = match

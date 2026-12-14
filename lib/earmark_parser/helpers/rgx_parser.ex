@@ -36,7 +36,7 @@ defmodule EarmarkParser.Helpers.RgxParser do
   """
 
   @type parser_t :: (String.t() -> result_t())
-  @type pattern_t :: Regex.t() | atom() | parser_t()
+  @type pattern_t :: String.t() | Regex.t() | atom() | parser_t()
   @type result_t :: nil | {String.t(), String.t()}
 
   @doc ~S"""

@@ -1,6 +1,6 @@
 # TODOS
 
-## Release 1.5.0
+## Release 1.6.0
 
 ### For Lists
 
@@ -25,7 +25,30 @@ This is **not** a PCT
 this is a PCT
 ```
 
+
 ## [Thematic Break](https://github.github.com/gfm/#thematic-breaks)
 
 just what we scan as `Line.Ruler`
+
+## Release 1.5.0
+
+### Delimiter Run
+
+```elixir
+  ~r{(?<!\*)\*+}
+  or
+  ~r{(?<!_)_+}
+```
+
+### Left Flanking Delimiter Run
+
+```elixir
+  <delimiter run>(?![[:blank:]]) AND
+     (<delimiter run>(?![[:punct:]]) OR (?<=^|[[:punct:][:blank:]])
+```
+### Right Flanking Delimiter Run
+```elixir
+  <delimiter run>(?<![[:blank:]]) AND
+     (<delimiter run>(?<![[:punct:]]) OR (?=|[[:punct:][:blank:]])
+```
 <!-- SPDX-License-Identifier: Apache-2.0-->
