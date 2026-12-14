@@ -40,26 +40,25 @@ defmodule Test.Acceptance.Ast.RegexSyslimitTest do
     end
 
     @expected_even [
-            {"p", [],
+      {"p", [],
+       [
+         "_a",
+         {"strong", [],
+          [
+            {"strong", [],
              [
-               "_a",
                {"strong", [],
                 [
                   {"strong", [],
                    [
-                     {"strong", [],
-                      [
-                        {"strong", [],
-                         [
-                           {"strong", [],
-                            [{"strong", [], [{"em", [], ["__"], %{}}], %{}}], %{}}
-                         ], %{}}
-                      ], %{}}
+                     {"strong", [], [{"strong", [], [{"em", [], ["__"], %{}}], %{}}], %{}}
                    ], %{}}
-                ], %{}},
-               "b"
+                ], %{}}
              ], %{}}
-          ]
+          ], %{}},
+         "b"
+       ], %{}}
+    ]
 
     test "even outcome" do
       input = "_a" <> String.duplicate("_", 28) <> "b"
@@ -79,7 +78,6 @@ defmodule Test.Acceptance.Ast.RegexSyslimitTest do
 
       {:ok, _, []} = as_ast(input)
     end
-
 
     test "criticial limit (using *, and lots at end)" do
       input = "*a" <> String.duplicate("*", 31) <> "b*****************************"
