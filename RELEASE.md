@@ -1,11 +1,5 @@
 
-## 1.5.0 2023-??-??
-
--  [Depreacting message to be passed in as an array in options, and fixing it](https://github.com/robertdober/earmark_parser/issues/86)
-
-- [Parsing HTML]
-
-## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.47 2026-12-12
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.47 2026-12-14
 
 - Fixed [issue #176](https://github.com/RobertDober/earmark_parser/issues/176) SystemLimitError in regexp
 

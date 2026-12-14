@@ -1,5 +1,4 @@
 defmodule EarmarkParser.Message do
-  @moduledoc false
 
   alias EarmarkParser.Context
   alias EarmarkParser.Options

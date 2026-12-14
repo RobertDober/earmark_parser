@@ -1,5 +1,4 @@
 defmodule EarmarkParser.Context do
-  @moduledoc false
   alias EarmarkParser.Options
 
   @type t :: %__MODULE__{
