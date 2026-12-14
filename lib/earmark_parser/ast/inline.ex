@@ -3,6 +3,7 @@ defmodule EarmarkParser.Ast.Inline do
 
   alias EarmarkParser.{Context, Message, Parser}
   alias EarmarkParser.Helpers.PureLinkHelpers
+  alias EarmarkParser.Helpers.RgxParser, as: P
   alias Parser.LinkParser
 
   import EarmarkParser.Ast.Emitter
@@ -205,11 +206,43 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_em({src, _, _, _} = conv_tuple) do
-    emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}
+    # emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}
+    # emphasis_rgx = ~r{
+    #   \A \b_ ((?:__|[\s\S])+?) _ \b
+    #   |
+    #   ^ \* ((?:\*\*|[\s\S])+?) \* (?!\*)
+    # }x
 
-    if match = Regex.run(emphasis_rgx, src) do
-      _converter_for_simple_tag(conv_tuple, match, "em")
+    ul_em_parser =
+      P.seq([~r{\A\b}u, P.ignore(~r{\A_}u),
+        &P.many_up_to(
+          P.opt([~r{\A__}u, ~r{\A\s}u, ~r{\A\S}u]), &1, stop_at: ~r{\A_\b}u, discard: true)]
+      )
+
+    star_rgx = ~r{
+      ^ \* ((?:\*\*|[\s\S])+?) \* (?!\*)
+    }x
+
+    case ul_em_parser.(src) do
+      nil -> if match = Regex.run(star_rgx, src) do
+              _converter_for_simple_tag(conv_tuple, match, "em")
+             end
+      parsed -> _converter_for_parsed_simple_tag(conv_tuple, parsed, "em")
     end
+
+    # emphasis_parser =
+    #   P.opt([
+    #     P.seq([
+    #       P.ignore(~r{\A\b}, 
+    #     ]),
+    #     P.seq([])
+    #   ])
+
+    # case Regex.run(emphasis_rgx, src) do
+    #   [match] -> _converter_for_parsed_simple_tag(conv_tuple, {match, behead(src, match)}, "em")
+    #   nil -> nil
+    #   match -> _converter_for_simple_tag(conv_tuple, match, "em")
+    # end
   end
 
   def converter_for_sub({src, _, %{options: %{sub_sup: true}}, _} = conv_tuple) do
@@ -344,6 +377,11 @@ defmodule EarmarkParser.Ast.Inline do
     context1 = _convert(content, lnb, set_value(context, []), use_linky?)
 
     {behead(src, match1), lnb, prepend(context, emit(for_tag, context1.value |> Enum.reverse())), use_linky?}
+  end
+
+  defp _converter_for_parsed_simple_tag({_src, lnb, context, use_linky?}, {rest, content}, for_tag) do
+    context1 = _convert(content, lnb, set_value(context, []), use_linky?)
+    {rest, lnb, prepend(context, emit(for_tag, context1.value |> Enum.reverse())), use_linky?}
   end
 
   defp _prepend_footnote(context, out, id) do

@@ -68,7 +68,6 @@ defmodule Test.Acceptance.Ast.RegexSyslimitTest do
       {:ok, ^expected, []} = as_ast(input)
     end
 
-    @tag :wip 
     test "criticial limit (using _)" do
       input = "_a" <> String.duplicate("_", 31) <> "b"
 
