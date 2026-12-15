@@ -1,3 +1,4 @@
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.5.0-pre %date
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
 
