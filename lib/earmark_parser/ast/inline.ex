@@ -3,7 +3,7 @@ defmodule EarmarkParser.Ast.Inline do
 
   alias EarmarkParser.{Context, Message, Parser}
   alias EarmarkParser.Helpers.PureLinkHelpers
-  alias EarmarkParser.Helpers.RgxParser, as: P
+  alias EarmarkParser.Parsers.InlineParsers, as: P
   alias Parser.LinkParser
 
   import EarmarkParser.Ast.Emitter
@@ -206,29 +206,7 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_em({src, _, _, _} = conv_tuple) do
-    ul_em_parser =
-      P.seq([
-        P.ignore("_"),
-        &P.many_up_to(
-          P.opt(["__", "."]),
-          &1,
-          stop_at: "_\\b",
-          discard: true
-        )
-      ])
-
-    star_em_parser =
-      P.seq([
-        P.ignore("\\*"),
-        &P.many_up_to(
-          P.opt(["\\*\\*", "."]),
-          &1,
-          stop_at: "\\*(?!\\*)",
-          discard: true
-        )
-      ])
-
-    case P.parse(P.opt([ul_em_parser, star_em_parser]), src) do
+    case P.parse_em(src) do
       nil -> nil
       parsed -> _converter_for_parsed_simple_tag(conv_tuple, parsed, "em")
     end

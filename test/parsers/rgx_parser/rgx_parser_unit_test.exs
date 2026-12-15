@@ -1,6 +1,6 @@
-defmodule Test.EarmarkHelpersTests.RgxParser.RgxParserUnitTest do
+defmodule Test.Parsers.RgxParser.RgxParserUnitTest do
   use ExUnit.Case
-  import EarmarkParser.Helpers.RgxParser
+  import EarmarkParser.Parsers.RgxParser
 
   describe "many" do
     test "many with symbol" do

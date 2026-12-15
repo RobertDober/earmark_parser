@@ -3,7 +3,7 @@ defmodule Test.Acceptance.Ast.RegexSyslimitRegressionTest do
 
   import EarmarkParser, only: [as_ast: 1]
 
-  describe "the current behavior can changed according to GFM/Common Mark behavior," do
+  describe "the current behavior can changed according to GFM/Common Mark behavior" do
     test "but for now we have this" do
       {:ok, ast, []} = as_ast("_a______b")
       assert ast == [{"p", [], ["_a", {"strong", [], ["__"], %{}}, "b"], %{}}]
