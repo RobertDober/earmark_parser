@@ -20,7 +20,7 @@ defmodule EarmarkParser.Parsers.RgxParser do
   **N.B.** The following code would not compile as we cannot have captures inside captures!
 
   ```elixir
-    id_parser = &seq([:alpha, &many(&opt([~r/\A_/, :alnum], &1), &1, min: 0)], &1)
+    id_parser = &seq([:alpha, &many(&sel([~r/\A_/, :alnum], &1), &1, min: 0)], &1)
   ```
 
   Although we could define the inner captures as local variables it would be convenient to write the parser as
@@ -38,6 +38,15 @@ defmodule EarmarkParser.Parsers.RgxParser do
   @type parser_t :: (String.t() -> result_t())
   @type pattern_t :: String.t() | Regex.t() | atom() | parser_t()
   @type result_t :: nil | {String.t(), String.t()}
+
+  def debug(parser, name \\ "anon") do
+    fn str ->
+      IO.inspect(parser, label: "\n#{name}")
+      IO.inspect(str, label: "\nstr")
+      result = parse(parser, str)
+      IO.inspect(result, label: "\nresult")
+    end
+  end
 
   @doc ~S"""
   This function either parses a string with an anchored regex or an anchored posix
@@ -294,24 +303,24 @@ defmodule EarmarkParser.Parsers.RgxParser do
   @doc ~S"""
   Succeeds with the first optional parser
 
-      iex(20)> opt([:digit, :blank], " 4")
+      iex(20)> sel([:digit, :blank], " 4")
       {"4", " "}
 
   """
-  def opt(regexen) do
-    &opt(regexen, &1)
+  def sel(regexen) do
+    &sel(regexen, &1)
   end
 
-  @spec opt(list(pattern_t()), String.t()) :: result_t()
-  def opt(regexen, input)
+  @spec sel(list(pattern_t()), String.t()) :: result_t()
+  def sel(regexen, input)
 
-  def opt([], _) do
+  def sel([], _) do
     nil
   end
 
-  def opt([h | t], input) do
+  def sel([h | t], input) do
     case parse(h, input) do
-      nil -> opt(t, input)
+      nil -> sel(t, input)
       {_, _} = result -> result
     end
   end
@@ -332,7 +341,7 @@ defmodule EarmarkParser.Parsers.RgxParser do
   to become overly complicated or because we need to avoid a `SystemLimitError`
 
       iex(24)> name_parser = seq([:alpha, many0(
-      ...(24)>   opt([:alnum, ~r{\A_}]))]) 
+      ...(24)>   sel([:alnum, ~r{\A_}]))]) 
       ...(24)> assert name_parser.("a") == {"", "a"}
       ...(24)> assert name_parser.("a_3!") == {"!", "a_3"}
 
