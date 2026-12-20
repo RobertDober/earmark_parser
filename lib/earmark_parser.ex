@@ -30,7 +30,11 @@ defmodule EarmarkParser do
 
   **N.B.** `EarmarkParser` has been imported into the doctests, hence
   `as_ast` is `EarmarParser.as_ast` and `parsed` is implemented in
+<<<<<<< HEAD
   the tests as
+=======
+  the tests as 
+>>>>>>> 079b399 (ready for 1.4.49)
 
   ```elixir
     defp parsed(input), do: with {:ok, ast, []} <- as_ast(input), do: ast
@@ -254,7 +258,11 @@ defmodule EarmarkParser do
       iex(20)> ["* a","  b", "c"]
       ...(20)> |> as_ast(breaks: true)
       {:ok, [
+<<<<<<< HEAD
         {"ul", [],
+=======
+        {"ul", [], 
+>>>>>>> 079b399 (ready for 1.4.49)
           [{"li", [], ["a", {"br", [], [], %{}}, "b", {"br", [], [], %{}}, "c"], %{}}],
         %{}}], []}
 
@@ -266,7 +274,11 @@ defmodule EarmarkParser do
       ...(21)> "b~2~",
       ...(21)> "[[wikilink]]"]
       ...(21)> |> as_ast(all: true)
+<<<<<<< HEAD
       {:ok, [{"p", [],
+=======
+      {:ok, [{"p", [], 
+>>>>>>> 079b399 (ready for 1.4.49)
         ["a",
           {"sup", [], ["n"], %{}},
           {"br", [], [], %{}}, "b", {"sub", [], ["2"], %{}},

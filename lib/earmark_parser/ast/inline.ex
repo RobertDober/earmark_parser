@@ -70,7 +70,8 @@ defmodule EarmarkParser.Ast.Inline do
     ]
   end
 
-  defp _convert_next(src, lnb, context, use_linky?) do
+  @doc false
+  def _convert_next(src, lnb, context, use_linky?) do
     _find_and_execute_converter({src, lnb, context, use_linky?})
   end
 
