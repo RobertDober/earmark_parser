@@ -72,6 +72,14 @@ This is the structure of the result of `as_ast`.
 
 For examples see the functiondoc below.
 
+**N.B.** `EarmarkParser` has been imported into the doctests, hence
+`as_ast` is `EarmarParser.as_ast` and `parsed` is implemented in
+the tests as 
+
+```elixir
+  defp parsed(input), do: with {:ok, ast, []} <- as_ast(input), do: ast
+```
+
 #### Options
 
 Options can be passed into `as_ast/2` according to the documentation of `EarmarkParser.Options`.
@@ -93,8 +101,8 @@ Standard [Gruber markdown][gruber].
 ##### Oneline HTML Link tags
 
 ```elixir
-    iex(1)> EarmarkParser.as_ast(~s{<a href="href">link</a>})
-    {:ok, [{"a", [{"href", "href"}], ["link"], %{verbatim: true}}], []}
+    iex(1)> parsed(~s{<a href="href">link</a>})
+    [{"a", [{"href", "href"}], ["link"], %{verbatim: true}}]
 ```
 
 ##### Markdown links
@@ -102,22 +110,22 @@ Standard [Gruber markdown][gruber].
 New style ...
 
 ```elixir
-    iex(2)> EarmarkParser.as_ast(~s{[title](destination)})
-    {:ok,  [{"p", [], [{"a", [{"href", "destination"}], ["title"], %{}}], %{}}], []}
+    iex(2)> parsed(~s{[title](destination)})
+    [{"p", [], [{"a", [{"href", "destination"}], ["title"], %{}}], %{}}]
 ```
 
 and old style
 
 ```elixir
-    iex(3)> EarmarkParser.as_ast("[foo]: /url \"title\"\n\n[foo]\n")
-    {:ok, [{"p", [], [{"a", [{"href", "/url"}, {"title", "title"}], ["foo"], %{}}], %{}}], []}
+    iex(3)> parsed("[foo]: /url \"title\"\n\n[foo]\n")
+    [{"p", [], [{"a", [{"href", "/url"}, {"title", "title"}], ["foo"], %{}}], %{}}]
 ```
 
 #### Autolinks
 
 ```elixir
-    iex(4)> EarmarkParser.as_ast("<https://elixir-lang.com>")
-    {:ok, [{"p", [], [{"a", [{"href", "https://elixir-lang.com"}], ["https://elixir-lang.com"], %{}}], %{}}], []}
+    iex(4)> parsed("<https://elixir-lang.com>")
+    [{"p", [], [{"a", [{"href", "https://elixir-lang.com"}], ["https://elixir-lang.com"], %{}}], %{}}]
 ```
 
 #### Additional link parsing via options
@@ -128,14 +136,14 @@ and old style
 **N.B.** that the `pure_links` option is `true` by default
 
 ```elixir
-    iex(5)> EarmarkParser.as_ast("https://github.com")
-    {:ok, [{"p", [], [{"a", [{"href", "https://github.com"}], ["https://github.com"], %{}}], %{}}], []}
+    iex(5)> parsed("https://github.com")
+    [{"p", [], [{"a", [{"href", "https://github.com"}], ["https://github.com"], %{}}], %{}}]
 ```
 
 But can be deactivated
 
 ```elixir
-    iex(6)> EarmarkParser.as_ast("https://github.com", pure_links: false)
+    iex(6)> as_ast("https://github.com", pure_links: false)
     {:ok, [{"p", [], ["https://github.com"], %{}}], []}
 ```
 
@@ -145,14 +153,14 @@ But can be deactivated
   are disabled by default
 
 ```elixir
-    iex(7)> EarmarkParser.as_ast("[[page]]")
-    {:ok, [{"p", [], ["[[page]]"], %{}}], []}
+    iex(7)> parsed("[[page]]")
+    [{"p", [], ["[[page]]"], %{}}]
 ```
 
   and can be enabled
 
 ```elixir
-    iex(8)> EarmarkParser.as_ast("[[page]]", wikilinks: true)
+    iex(8)> as_ast("[[page]]", wikilinks: true)
     {:ok, [{"p", [], [{"a", [{"href", "page"}], ["page"], %{wikilink: true}}], %{}}], []}
 ```
 
@@ -164,14 +172,14 @@ This feature is not enabled by default but can be enabled with the option `sub_s
 Therefore we will get
 
 ```elixir
-    iex(9)> EarmarkParser.as_ast("H~2~O or a^n^ + b^n^ = c^n^")
-    {:ok, [{"p", [], ["H~2~O or a^n^ + b^n^ = c^n^"], %{}}], []}
+    iex(9)> parsed("H~2~O or a^n^ + b^n^ = c^n^")
+    [{"p", [], ["H~2~O or a^n^ + b^n^ = c^n^"], %{}}]
 ```
 
 But by specifying `sub_sup: true`
 
 ```elixir
-    iex(10)> EarmarkParser.as_ast("H~2~O or a^n^ + b^n^ = c^n^", sub_sup: true)
+    iex(10)> as_ast("H~2~O or a^n^ + b^n^ = c^n^", sub_sup: true)
     {:ok, [{"p", [], ["H", {"sub", [], ["2"], %{}}, "O or a", {"sup", [], ["n"], %{}}, " + b", {"sup", [], ["n"], %{}}, " = c", {"sup", [], ["n"], %{}}], %{}}], []}
 ```
 
@@ -187,8 +195,10 @@ When enabled, LaTeX formatted math can be written within Markdown. For more info
 
 Inline-style expression can be written by surrounding the expression with dollar symbols (`$`).
 
-    iex> EarmarkParser.as_ast("$x = 1$", math: true)
+```elixir
+    iex(11)> as_ast("$x = 1$", math: true)
     {:ok, [{"p", [], [{"code", [{"class", "math-inline"}], ["x = 1"], %{line: 1}}], %{}}], []}
+```
 
 There must be no space between `$` and the surrounded expression. If you want to use a dollar sign in the same line as a math expression, you can escape the dollar with backslash (`\\$`).
 
@@ -196,8 +206,10 @@ There must be no space between `$` and the surrounded expression. If you want to
 
 Display-style expression can be written by surrounding the expression with two dollar signs (`$$`).
 
-    iex> EarmarkParser.as_ast("$$x = 1$$", math: true)
+```elixir
+    iex(12)> as_ast("$$x = 1$$", math: true)
     {:ok, [{"p", [], [{"code", [{"class", "math-display"}], ["x = 1"], %{line: 1}}], %{}}], []}
+```
 
 ### Github Flavored Markdown
 
@@ -206,8 +218,8 @@ GFM is supported by default, however as GFM is a moving target and all GFM exten
 #### Strike Through
 
 ```elixir
-    iex(11)> EarmarkParser.as_ast("~~hello~~")
-    {:ok, [{"p", [], [{"del", [], ["hello"], %{}}], %{}}], []}
+    iex(13)> parsed("~~hello~~")
+    [{"p", [], [{"del", [], ["hello"], %{}}], %{}}]
 ```
 
 #### GFM Tables
@@ -215,27 +227,24 @@ GFM is supported by default, however as GFM is a moving target and all GFM exten
 Are not enabled by default
 
 ```elixir
-    iex(12)> as_ast("a|b\\n-|-\\nc|d\\n")
-    {:ok, [{"p", [], ["a|b\\n-|-\\nc|d\\n"], %{}}], []}
+    iex(14)> parsed("a|b\\n-|-\\nc|d\\n")
+    [{"p", [], ["a|b\\n-|-\\nc|d\\n"], %{}}]
 ```
 
 But can be enabled with `gfm_tables: true`
 
 ```elixir
-    iex(13)> as_ast("a|b\n-|-\nc|d\n", gfm_tables: true)
-    {:ok,
-      [
-        {
-          "table",
-          [],
-          [
-            {"thead", [], [{"tr", [], [{"th", [{"style", "text-align: left;"}], ["a"], %{}}, {"th", [{"style", "text-align: left;"}], ["b"], %{}}], %{}}], %{}},
-            {"tbody", [], [{"tr", [], [{"td", [{"style", "text-align: left;"}], ["c"], %{}}, {"td", [{"style", "text-align: left;"}], ["d"], %{}}], %{}}], %{}}
-          ],
-          %{}
-        }
-      ],
-      []}
+    iex(15)> as_ast("a|b\n-|-\nc|d\n", gfm_tables: true)
+    {:ok, [{
+        "table",
+        [],
+        [
+        {"thead", [], [{"tr", [], [{"th", [{"style", "text-align: left;"}], ["a"], %{}}, {"th", [{"style", "text-align: left;"}], ["b"], %{}}], %{}}], %{}},
+        {"tbody", [], [{"tr", [], [{"td", [{"style", "text-align: left;"}], ["c"], %{}}, {"td", [{"style", "text-align: left;"}], ["d"], %{}}], %{}}], %{}}
+        ],
+        %{}
+      }],
+    []}
 ```
 
 #### Syntax Highlighting
@@ -246,11 +255,11 @@ language as a _class_ attribute of the _code_ tag.
 For example:
 
 ```elixir
-    iex(14)> [
-    ...(14)>    "```elixir",
-    ...(14)>    " @tag :hello",
-    ...(14)>    "```"
-    ...(14)> ] |> as_ast()
+    iex(16)> [
+    ...(16)>    "```elixir",
+    ...(16)>    " @tag :hello",
+    ...(16)>    "```"
+    ...(16)> ] |> as_ast()
     {:ok, [{"pre", [], [{"code", [{"class", "elixir"}], [" @tag :hello"], %{}}], %{}}], []}
 ```
 
@@ -265,11 +274,11 @@ as a `code_class_prefix` to `EarmarkParser.Options`.
 In the following example we want more than one additional class, so we add more prefixes.
 
 ```elixir
-    iex(15)> [
-    ...(15)>    "```elixir",
-    ...(15)>    " @tag :hello",
-    ...(15)>    "```"
-    ...(15)> ] |> as_ast(%EarmarkParser.Options{code_class_prefix: "lang- language-"})
+    iex(17)> [
+    ...(17)>    "```elixir",
+    ...(17)>    " @tag :hello",
+    ...(17)>    "```"
+    ...(17)> ] |> as_ast(%EarmarkParser.Options{code_class_prefix: "lang- language-"})
     {:ok, [{"pre", [], [{"code", [{"class", "elixir lang-elixir language-elixir"}], [" @tag :hello"], %{}}], %{}}], []}
 ```
 
@@ -284,28 +293,26 @@ Footnotes are now a **superset** of GFM Footnotes. This implies some changes
   - Footnotes that are not referenced are not rendered anymore (_GFM_)
   - Footnote definitions can contain any markup with the exception of footnote definitions
 
-        # iex(16)> markdown = [
-        # ...(16)> "My reference[^to_footnote]",
-        # ...(16)> "",
-        # ...(16)> "[^1]: I am not rendered",
-        # ...(16)> "[^to_footnote]: Important information"]
-        # ...(16)> {:ok, ast, []} = as_ast(markdown, footnotes: true)
-        # ...(16)> ast
-        # [
-        #   {"p", [], ["My reference",
-        #     {"a",
-        #     [{"href", "#fn:to_footnote"}, {"id", "fnref:to_footnote"}, {"class", "footnote"}, {"title", "see footnote"}],
-        #     ["to_footnote"], %{}}
-        #   ], %{}},
-        #   {"div",
-        #   [{"class", "footnotes"}],
-        #   [{"hr", [], [], %{}},
-        #     {"ol", [],
-        #     [{"li", [{"id", "fn:to_footnote"}],
-        #       [{"a", [{"title", "return to article"}, {"class", "reversefootnote"}, {"href", "#fnref:to_footnote"}], ["&#x21A9;"], %{}},
-        #         {"p", [], ["Important information"], %{}}], %{}}
-        #     ], %{}}], %{}}
-        # ]
+        # iex(18)> markdown = [
+        # ...(18)> "My reference[^to_footnote]",
+        # ...(18)> "",
+        # ...(18)> "[^1]: I am not rendered",
+        # ...(18)> "[^to_footnote]: Important information"]
+        # ...(18)> {:ok, ast, []} = as_ast(markdown, footnotes: true)
+        # ...(18)> ast
+        # [{"p", [], ["My reference",
+        #       {"a",
+        #         [{"href", "#fn:to_footnote"}, {"id", "fnref:to_footnote"}, {"class", "footnote"}, {"title", "see footnote"}],
+        #       ["to_footnote"], %{}}
+        #     ], %{}},
+        #     {"div",
+        #       [{"class", "footnotes"}],
+        #       [{"hr", [], [], %{}},
+        #       {"ol", [],
+        #       [{"li", [{"id", "fn:to_footnote"}],
+        #       [{"a", [{"title", "return to article"}, {"class", "reversefootnote"}, {"href", "#fnref:to_footnote"}], ["&#x21A9;"], %{verbatim: true}},
+        #       {"p", [], ["Important information"], %{}}], %{}}
+        # ], %{}}], %{}}]
 
   For more complex examples of footnotes, please refer to
   [these tests](https://github.com/RobertDober/earmark_parser/tree/master/test/acceptance/ast/footnotes/multiple_fn_test.exs)
@@ -315,19 +322,22 @@ Footnotes are now a **superset** of GFM Footnotes. This implies some changes
     Hard linebreaks are disabled by default
 
 ```elixir
-        iex(17)> ["* a","  b", "c"]
-        ...(17)> |> as_ast()
-        {:ok,
-          [{"ul", [], [{"li", [], ["a\nb\nc"], %{}}], %{}}],
-          []}
+    iex(19)> ["* a","  b", "c"]
+    ...(19)> |> as_ast()
+    {:ok,
+    [{"ul", [], [{"li", [], ["a\nb\nc"], %{}}], %{}}],
+    []}
 ```
 
     But can be enabled with `breaks: true`
 
 ```elixir
-        iex(18)> ["* a","  b", "c"]
-        ...(18)> |> as_ast(breaks: true)
-        {:ok, [{"ul", [], [{"li", [], ["a", {"br", [], [], %{}}, "b", {"br", [], [], %{}}, "c"], %{}}], %{}}], []}
+    iex(20)> ["* a","  b", "c"]
+    ...(20)> |> as_ast(breaks: true)
+    {:ok, [
+      {"ul", [], 
+        [{"li", [], ["a", {"br", [], [], %{}}, "b", {"br", [], [], %{}}, "c"], %{}}],
+      %{}}], []}
 ```
 
 #### Enabling **all** options that are disabled by default
@@ -335,15 +345,17 @@ Footnotes are now a **superset** of GFM Footnotes. This implies some changes
     Can be achieved with the `all: true` option
 
 ```elixir
-        iex(19)> [
-        ...(19)> "a^n^",
-        ...(19)> "b~2~",
-        ...(19)> "[[wikilink]]"]
-        ...(19)> |> as_ast(all: true)
-        {:ok, [
-          {"p", [], ["a", {"sup", [], ["n"], %{}}, {"br", [], [], %{}}, "b", {"sub", [], ["2"], %{}}, {"br", [], [], %{}}, {"a", [{"href", "wikilink"}], ["wikilink"], %{wikilink: true}}], %{}}
-          ],
-          []}
+    iex(21)> ["a^n^",
+    ...(21)> "b~2~",
+    ...(21)> "[[wikilink]]"]
+    ...(21)> |> as_ast(all: true)
+    {:ok, [{"p", [], 
+      ["a",
+        {"sup", [], ["n"], %{}},
+        {"br", [], [], %{}}, "b", {"sub", [], ["2"], %{}},
+        {"br", [], [], %{}},
+        {"a", [{"href", "wikilink"}], ["wikilink"], %{wikilink: true}}], %{}}],
+    []}
 ```
 
 #### Tables
@@ -399,17 +411,17 @@ as one HTML AST node, marked with %{verbatim: true}
 E.g.
 
 ```elixir
-    iex(20)> lines = [ "<div><span>", "some</span><text>", "</div>more text" ]
-    ...(20)> EarmarkParser.as_ast(lines)
-    {:ok, [{"div", [], ["<span>", "some</span><text>"], %{verbatim: true}}, "more text"], []}
+    iex(22)> lines = [ "<div><span>", "some</span><text>", "</div>more text" ]
+    ...(22)> parsed(lines)
+    [{"div", [], ["<span>", "some</span><text>"], %{verbatim: true}}, "more text"]
 ```
 
 And a line starting with an opening tag and ending with the corresponding closing tag is parsed in similar
 fashion
 
 ```elixir
-    iex(21)> EarmarkParser.as_ast(["<span class=\"superspan\">spaniel</span>"])
-    {:ok, [{"span", [{"class", "superspan"}], ["spaniel"], %{verbatim: true}}], []}
+    iex(23)> parsed(["<span class=\"superspan\">spaniel</span>"])
+    [{"span", [{"class", "superspan"}], ["spaniel"], %{verbatim: true}}]
 ```
 
 What is HTML?
@@ -417,18 +429,15 @@ What is HTML?
 We differ from strict GFM by allowing **all** tags not only HTML5 tags this holds for one liners....
 
 ```elixir
-    iex(22)> {:ok, ast, []} = EarmarkParser.as_ast(["<stupid />", "<not>better</not>"])
-    ...(22)> ast
-    [
-      {"stupid", [], [], %{verbatim: true}},
-      {"not", [], ["better"], %{verbatim: true}}]
+    iex(24)> parsed(["<stupid />", "<not>better</not>"])
+    [{"stupid", [], [], %{verbatim: true}},
+    {"not", [], ["better"], %{verbatim: true}}]
 ```
 
 and for multi line blocks
 
 ```elixir
-    iex(23)> {:ok, ast, []} = EarmarkParser.as_ast([ "<hello>", "world", "</hello>"])
-    ...(23)> ast
+    iex(25)> parsed([ "<hello>", "world", "</hello>"])
     [{"hello", [], ["world"], %{verbatim: true}}]
 ```
 
@@ -440,8 +449,8 @@ all text after the next '-->' is ignored
 E.g.
 
 ```elixir
-    iex(24)> EarmarkParser.as_ast(" <!-- Comment\ncomment line\ncomment --> text -->\nafter")
-    {:ok, [{:comment, [], [" Comment", "comment line", "comment "], %{comment: true}}, {"p", [], ["after"], %{}}], []}
+    iex(26)> parsed(" <!-- Comment\ncomment line\ncomment --> text -->\nafter")
+    [{:comment, [], [" Comment", "comment line", "comment "], %{comment: true}}, {"p", [], ["after"], %{}}]
 ```
 
 
@@ -460,27 +469,27 @@ and definitely not useful GFM's own interpretation can get.
 Therefore we stick to a more predictable approach.
 
 ```elixir
-      iex(25)> markdown = [
-      ...(25)> "* aa",
-      ...(25)> "  ```",
-      ...(25)> "Second",
-      ...(25)> "  ```" ]
-      ...(25)> as_ast(markdown)
-      {:ok, [{"ul", [], [{"li", [], ["aa", {"pre", [], [{"code", [], ["Second"], %{}}], %{}}], %{}}], %{}}], []}
+    iex(27)> markdown = [
+    ...(27)> "* aa",
+    ...(27)> "  ```",
+    ...(27)> "Second",
+    ...(27)> "  ```" ]
+    ...(27)> parsed(markdown)
+    [{"ul", [], [{"li", [], ["aa", {"pre", [], [{"code", [], ["Second"], %{}}], %{}}], %{}}], %{}}]
 ```
 
 Also we do support the immediate style of block content inside lists
 
 ```elixir
-      iex(26)> as_ast("* > Nota Bene!")
-      {:ok, [{"ul", [], [{"li", [], [{"blockquote", [], [{"p", [], ["Nota Bene!"], %{}}], %{}}], %{}}], %{}}], []}
+    iex(28)> parsed("* > Nota Bene!")
+    [{"ul", [], [{"li", [], [{"blockquote", [], [{"p", [], ["Nota Bene!"], %{}}], %{}}], %{}}], %{}}]
 ```
 
 or
 
 ```elixir
-      iex(27)> as_ast("1. # Breaking...")
-      {:ok, [{"ol", [], [{"li", [], [{"h1", [], ["Breaking..."], %{}}], %{}}], %{}}], []}
+    iex(29)> parsed("1. # Breaking...")
+    [{"ol", [], [{"li", [], [{"h1", [], ["Breaking..."], %{}}], %{}}], %{}}]
 ```
 
 
@@ -492,17 +501,15 @@ HTML attributes can be added to any block-level element. We use
 the Kramdown syntax: add the line `{:` _attrs_ `}` following the block.
 
 ```elixir
-    iex(28)> markdown = ["# Headline", "{:.from-next-line}"]
-    ...(28)> as_ast(markdown)
-    {:ok, [{"h1", [{"class", "from-next-line"}], ["Headline"], %{}}], []}
+    iex(30)> parsed(["# Headline", "{:.from-next-line}"])
+    [{"h1", [{"class", "from-next-line"}], ["Headline"], %{}}]
 ```
 
 Headers can also have the IAL string at the end of the line
 
 ```elixir
-    iex(29)> markdown = ["# Headline{:.from-same-line}"]
-    ...(29)> as_ast(markdown)
-    {:ok, [{"h1", [{"class", "from-same-line"}], ["Headline"], %{}}], []}
+    iex(31)> parsed(["# Headline{:.from-same-line}"])
+    [{"h1", [{"class", "from-same-line"}], ["Headline"], %{}}]
 ```
 
 A special use case is headers inside blockquotes which allow for some nifty styling in `ex_doc`*
@@ -510,25 +517,22 @@ see [this PR](https://github.com/elixir-lang/ex_doc/pull/1400) if you are intere
 details
 
 ```elixir
-    iex(30)> markdown = ["> # Headline{:.warning}"]
-    ...(30)> as_ast(markdown)
-    {:ok, [{"blockquote", [], [{"h1", [{"class", "warning"}], ["Headline"], %{}}], %{}}], []}
+    iex(32)> parsed(["> # Headline{:.warning}"])
+    [{"blockquote", [], [{"h1", [{"class", "warning"}], ["Headline"], %{}}], %{}}]
 ```
 
 This also works for headers inside lists
 
 ```elixir
-    iex(31)> markdown = ["- # Headline{:.warning}"]
-    ...(31)> as_ast(markdown)
-    {:ok, [{"ul", [], [{"li", [], [{"h1", [{"class", "warning"}], ["Headline"], %{}}], %{}}], %{}}], []}
+    iex(33)> parsed(["- # Headline{:.warning}"])
+    [{"ul", [], [{"li", [], [{"h1", [{"class", "warning"}], ["Headline"], %{}}], %{}}], %{}}]
 ```
 
 It still works for inline code, as it did before
 
 ```elixir
-    iex(32)> markdown = "`Enum.map`{:lang=elixir}"
-    ...(32)> as_ast(markdown)
-    {:ok, [{"p", [], [{"code", [{"class", "inline"}, {"lang", "elixir"}], ["Enum.map"], %{line: 1}}], %{}}], []}
+    iex(34)> parsed("`Enum.map`{:lang=elixir}")
+    [{"p", [], [{"code", [{"class", "inline"}, {"lang", "elixir"}], ["Enum.map"], %{line: 1}}], %{}}]
 ```
 
 
@@ -553,33 +557,30 @@ It is possible to add IAL attributes to generated links or images in the followi
 format.
 
 ```elixir
-    iex(33)> markdown = "[link](url) {: .classy}"
-    ...(33)> EarmarkParser.as_ast(markdown)
-    { :ok, [{"p", [], [{"a", [{"class", "classy"}, {"href", "url"}], ["link"], %{}}], %{}}], []}
+    iex(35)> parsed("[link](url) {: .classy}")
+    [{"p", [], [{"a", [{"class", "classy"}, {"href", "url"}], ["link"], %{}}], %{}}]
 ```
 
 For both cases, malformed attributes are ignored and warnings are issued.
 
 ```elixir
-    iex(34)> [ "Some text", "{:hello}" ] |> Enum.join("\n") |> EarmarkParser.as_ast()
+    iex(36)> [ "Some text", "{:hello}" ] |> Enum.join("\n") |> as_ast()
     {:error, [{"p", [], ["Some text"], %{}}], [{:warning, 2,"Illegal attributes [\"hello\"] ignored in IAL"}]}
 ```
 
 It is possible to escape the IAL in both forms if necessary
 
 ```elixir
-    iex(35)> markdown = "[link](url)\\{: .classy}"
-    ...(35)> EarmarkParser.as_ast(markdown)
-    {:ok, [{"p", [], [{"a", [{"href", "url"}], ["link"], %{}}, "{: .classy}"], %{}}], []}
+    iex(37)> parsed("[link](url)\\{: .classy}")
+    [{"p", [], [{"a", [{"href", "url"}], ["link"], %{}}, "{: .classy}"], %{}}]
 ```
 
 This of course is not necessary in code blocks or text lines
 containing an IAL-like string, as in the following example
 
 ```elixir
-    iex(36)> markdown = "hello {:world}"
-    ...(36)> EarmarkParser.as_ast(markdown)
-    {:ok, [{"p", [], ["hello {:world}"], %{}}], []}
+    iex(38)> parsed("hello {:world}")
+    [{"p", [], ["hello {:world}"], %{}}]
 ```
 
 ## Limitations
@@ -665,14 +666,14 @@ Let us show some examples now:
 ### Annotated Paragraphs
 
 ```elixir
-    iex(37)> as_ast("hello %> annotated", annotations: "%>")
+    iex(39)> as_ast("hello %> annotated", annotations: "%>")
     {:ok, [{"p", [], ["hello "], %{annotation: "%> annotated"}}], []}
 ```
 
 If we annotate more than one line in a para the first annotation takes precedence
 
 ```elixir
-    iex(38)> as_ast("hello %> annotated\nworld %> discarded", annotations: "%>")
+    iex(40)> as_ast("hello %> annotated\nworld %> discarded", annotations: "%>")
     {:ok, [{"p", [], ["hello \nworld "], %{annotation: "%> annotated"}}], []}
 ```
 
@@ -681,18 +682,18 @@ If we annotate more than one line in a para the first annotation takes precedenc
 In one line
 
 ```elixir
-    iex(39)> as_ast("<span>One Line</span> // a span", annotations: "//")
+    iex(41)> as_ast("<span>One Line</span> // a span", annotations: "//")
     {:ok, [{"span", [], ["One Line"], %{annotation: "// a span", verbatim: true}}], []}
 ```
 
 or block elements
 
 ```elixir
-    iex(40)> [
-    ...(40)> "<div> : annotation",
-    ...(40)> "  <span>text</span>",
-    ...(40)> "</div> : discarded"
-    ...(40)> ] |> as_ast(annotations: " : ")
+    iex(42)> [
+    ...(42)> "<div> : annotation",
+    ...(42)> "  <span>text</span>",
+    ...(42)> "</div> : discarded"
+    ...(42)> ] |> as_ast(annotations: " : ")
     {:ok, [{"div", [], ["  <span>text</span>"], %{annotation: " : annotation", verbatim: true}}], []}
 ```
 
@@ -702,35 +703,35 @@ Although many markdown elements do not support annotations yet, they can be used
 the generated AST with comments
 
 ```elixir
-    iex(41)> [
-    ...(41)> "# Headline --> first line",
-    ...(41)> "- item1 --> a list item",
-    ...(41)> "- item2 --> another list item",
-    ...(41)> "",
-    ...(41)> "<http://somewhere/to/go> --> do not go there"
-    ...(41)> ] |> as_ast(annotations: "-->")
+    iex(43)> [
+    ...(43)> "# Headline --> first line",
+    ...(43)> "- item1 --> a list item",
+    ...(43)> "- item2 --> another list item",
+    ...(43)> "",
+    ...(43)> "<http://somewhere/to/go> --> do not go there"
+    ...(43)> ] |> as_ast(annotations: "-->")
     {:ok, [
-      {"h1", [], ["Headline"], %{}},
-      {"ul", [], [{"li", [], ["item1 "], %{}}, {"li", [], ["item2 "], %{}}], %{}},
-      {"p", [], [{"a", [{"href", "http://somewhere/to/go"}], ["http://somewhere/to/go"], %{}}, " "], %{annotation: "--> do not go there"}}
-      ], []
-     }
+        {"h1", [], ["Headline"], %{}},
+        {"ul", [], [{"li", [], ["item1 "], %{}}, {"li", [], ["item2 "], %{}}], %{}},
+        {"p", [], [{"a", [{"href", "http://somewhere/to/go"}], ["http://somewhere/to/go"], %{}}, " "],
+          %{annotation: "--> do not go there"}}],
+      []}
 ```
 
 
 ### EarmarkParser.as_ast/2
 
-    iex(42)> markdown = "My `code` is **best**"
-    ...(42)> {:ok, ast, []} = EarmarkParser.as_ast(markdown)
-    ...(42)> ast
+    iex(44)> markdown = "My `code` is **best**"
+    ...(44)> {:ok, ast, []} = EarmarkParser.as_ast(markdown)
+    ...(44)> ast
     [{"p", [], ["My ", {"code", [{"class", "inline"}], ["code"], %{line: 1}}, " is ", {"strong", [], ["best"], %{}}], %{}}]
 
 
 
 ```elixir
-    iex(43)> markdown = "```elixir\nIO.puts 42\n```"
-    ...(43)> {:ok, ast, []} = EarmarkParser.as_ast(markdown, code_class_prefix: "lang-")
-    ...(43)> ast
+    iex(45)> markdown = "```elixir\nIO.puts 42\n```"
+    ...(45)> {:ok, ast, []} = EarmarkParser.as_ast(markdown, code_class_prefix: "lang-")
+    ...(45)> ast
     [{"pre", [], [{"code", [{"class", "elixir lang-elixir"}], ["IO.puts 42"], %{}}], %{}}]
 ```
 

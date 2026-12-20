@@ -1,7 +1,7 @@
 defmodule EarmarkParser.MixProject do
   use Mix.Project
 
-  @version "1.4.48"
+  @version "1.4.49"
   @url "https://github.com/RobertDober/earmark_parser"
 
   @deps [

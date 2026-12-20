@@ -1,4 +1,12 @@
 
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
+
+- Only Documentation. Better readable doctests, fixes for code highlightning (bad indent)
+
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.48 2026-12-14
+
+- Only CI fix for bad code format
+
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.47 2026-12-14
 
 - Fixed [issue #176](https://github.com/RobertDober/earmark_parser/issues/176) SystemLimitError in regexp
