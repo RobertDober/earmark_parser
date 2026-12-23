@@ -1,4 +1,10 @@
 
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
+
+Convert all [Entity references](https://github.github.com/gfm/#entity-references), [Decimal numeric character references](https://github.github.com/gfm/#decimal-numeric-character-references)
+and [Hexadecimal numeric character references ](https://github.github.com/gfm/#hexadecimal-numeric-character-references)
+to unicode characters.
+
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
 
 - Only Documentation. Better readable doctests, fixes for code highlightning (bad indent)
