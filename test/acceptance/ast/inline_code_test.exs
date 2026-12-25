@@ -1,6 +1,6 @@
 defmodule Acceptance.Ast.InlineCodeTest do
   use ExUnit.Case, async: true
-  import Support.Helpers, only: [as_ast: 1, parse_html: 1]
+  import Support.Helpers, only: [as_ast: 1, as_ast: 2, parse_html: 1]
   import EarmarkAstDsl
 
   describe "Inline Code" do
@@ -85,6 +85,15 @@ defmodule Acceptance.Ast.InlineCodeTest do
       messages = []
 
       assert as_ast(markdown) == {:ok, ast, messages}
+    end
+  end
+
+  describe "Inline Code with &" do
+    test "html entities are NOT expanded" do
+      markdown = "`hello &sect;`"
+      {:ok, 
+        [{"p", [], [{"code", [{"class", "inline"}], ["hello &amp;sect;"], %{line: 1}}], %{}}],
+        []} = as_ast(markdown, expand_entities: true)
     end
   end
 

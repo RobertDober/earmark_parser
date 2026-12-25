@@ -104,7 +104,8 @@ defmodule EarmarkParser.Context do
   defp basic_rules do
     [
       br: ~r<^ {2,}\n(?!\s*$)>,
-      text: ~r<^[\s\S]+?(?=[\\<!\[_*`]| {2,}\n|$)>
+      text: ~r<^[\s\S]+?(?=[\\<!\[_*`]| {2,}\n|$)>,
+      html_entity: ~r{\A&[[:alpha:]][[:alnum:]]+;}
     ]
   end
 

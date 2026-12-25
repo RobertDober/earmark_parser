@@ -1,7 +1,7 @@
 defmodule EarmarkParser.Ast.Inline do
   @moduledoc false
 
-  alias EarmarkParser.{Context, Message, Parser}
+  alias EarmarkParser.{Context, HtmlEntities, Message, Parser}
   alias EarmarkParser.Helpers.PureLinkHelpers
   alias EarmarkParser.Helpers.RgxParser, as: P
   alias Parser.LinkParser
@@ -299,15 +299,17 @@ defmodule EarmarkParser.Ast.Inline do
 
     if match = Regex.run(code, src) do
       [match, _, content] = match
-      content1 = normalize_code_span(content)
+      content1 = normalize_code_span(content, context)
 
       out = codespan(content1, lnb)
       {behead(src, match), lnb, prepend(context, out), use_linky?}
     end
   end
 
-  defp normalize_code_span(content) do
-    content = String.replace(content, ~r{\r\n?|\n}, " ")
+  defp normalize_code_span(content, context) do
+    content = content
+    |> String.replace(~r{\r\n?|\n}, " ")
+    |> maybe_replace_ampersand(context.options.expand_entities)
 
     if String.starts_with?(content, " ") and String.ends_with?(content, " ") and
          String.trim(content, " ") != "" do
@@ -316,6 +318,10 @@ defmodule EarmarkParser.Ast.Inline do
       content
     end
   end
+
+  defp maybe_replace_ampersand(content, expand_entities?)
+  defp maybe_replace_ampersand(content, false), do: content
+  defp maybe_replace_ampersand(content, true), do: String.replace(content, ~r{&}, "&amp;")
 
   def converter_for_inline_ial({src, lnb, context, use_linky?}) do
     inline_ial = ~r<^\s*\{:\s*(.*?)\s*}>
@@ -349,6 +355,23 @@ defmodule EarmarkParser.Ast.Inline do
     ast = hard_line_breaks(matched, context.options.gfm)
     ast = walk_ast(ast, &gruber_line_breaks/1)
     {behead(src, matched), lnb + line_count - 1, prepend(context, ast), true}
+  end
+
+  @spec converter_for_hex_char_ref(conversion_data()) :: conversion_data()
+  def converter_for_hex_char_ref({src, lnb, context, use_linky?} = content) do
+  end
+
+  @spec converter_for_dec_char_ref(conversion_data()) :: conversion_data()
+  def converter_for_dec_char_ref({src, lnb, context, use_linky?} = content) do
+  end
+
+  @spec converter_for_entities(conversion_data()) :: conversion_data()
+  def converter_for_entities({src, lnb, context, use_linky?} = content) do
+    case Regex.run(context.rules.html_entity, src) do
+      [matched] -> entity = HtmlEntities.get_entity_str(matched)
+                    {behead(src, matched), lnb, prepend(context, entity), use_linky?}
+      _ -> content
+    end
   end
 
   ######################

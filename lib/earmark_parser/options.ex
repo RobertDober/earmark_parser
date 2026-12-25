@@ -3,6 +3,7 @@ defmodule EarmarkParser.Options do
   defstruct renderer: EarmarkParser.HtmlRenderer,
             # Inline style options
             all: false,
+            expand_entities: false,
             gfm: true,
             gfm_tables: false,
             breaks: false,
@@ -34,6 +35,7 @@ defmodule EarmarkParser.Options do
   @type t :: %__MODULE__{
           renderer: module(),
           all: boolean(),
+          expand_entities: boolean(),
           gfm: boolean(),
           gfm_tables: boolean(),
           breaks: boolean(),

@@ -2240,7 +2240,9 @@ defmodule EarmarkParser.HtmlEntities do
   }
 
   def get_entity_str(entity) do
-    Map.fetch!(@html_entities, entity)
-    |> IO.chardata_to_string()
+    case Map.get(@html_entities, entity) do
+      nil -> "&amp;" <> String.slice(entity, 1..-1//1)
+      chardata -> IO.chardata_to_string(chardata)
+    end
   end
 end
