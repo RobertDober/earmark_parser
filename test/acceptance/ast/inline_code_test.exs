@@ -91,9 +91,9 @@ defmodule Acceptance.Ast.InlineCodeTest do
   describe "Inline Code with &" do
     test "html entities are NOT expanded" do
       markdown = "`hello &sect;`"
-      {:ok, 
-        [{"p", [], [{"code", [{"class", "inline"}], ["hello &amp;sect;"], %{line: 1}}], %{}}],
-        []} = as_ast(markdown, expand_entities: true)
+
+      {:ok, [{"p", [], [{"code", [{"class", "inline"}], ["hello &amp;sect;"], %{line: 1}}], %{}}], []} =
+        as_ast(markdown, expand_entities: true)
     end
   end
 

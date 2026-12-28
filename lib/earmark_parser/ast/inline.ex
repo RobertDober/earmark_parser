@@ -88,7 +88,7 @@ defmodule EarmarkParser.Ast.Inline do
   ######################
 
   def converter_for_escape({src, lnb, context, use_linky?}) do
-    escape_rule = ~r{^\\([\\`*\{\}\[\]()\#+\-.!_>$])}
+    escape_rule = ~r{\A \\ ([\\`*\{\}\[\]()\#+\-.!_>$]) }x
 
     if match = Regex.run(escape_rule, src) do
       [match, escaped] = match
@@ -307,9 +307,10 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   defp normalize_code_span(content, context) do
-    content = content
-    |> String.replace(~r{\r\n?|\n}, " ")
-    |> maybe_replace_ampersand(context.options.expand_entities)
+    content =
+      content
+      |> String.replace(~r{\r\n?|\n}, " ")
+      |> maybe_replace_ampersand(context.options.expand_entities)
 
     if String.starts_with?(content, " ") and String.ends_with?(content, " ") and
          String.trim(content, " ") != "" do
@@ -320,8 +321,14 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   defp maybe_replace_ampersand(content, expand_entities?)
-  defp maybe_replace_ampersand(content, false), do: content
-  defp maybe_replace_ampersand(content, true), do: String.replace(content, ~r{&}, "&amp;")
+
+  defp maybe_replace_ampersand(content, false) do
+    content
+  end
+
+  defp maybe_replace_ampersand(content, true) do
+    String.replace(content, ~r{&}, "&amp;")
+  end
 
   def converter_for_inline_ial({src, lnb, context, use_linky?}) do
     inline_ial = ~r<^\s*\{:\s*(.*?)\s*}>
@@ -368,9 +375,12 @@ defmodule EarmarkParser.Ast.Inline do
   @spec converter_for_entities(conversion_data()) :: conversion_data()
   def converter_for_entities({src, lnb, context, use_linky?} = content) do
     case Regex.run(context.rules.html_entity, src) do
-      [matched] -> entity = HtmlEntities.get_entity_str(matched)
-                    {behead(src, matched), lnb, prepend(context, entity), use_linky?}
-      _ -> content
+      [matched] ->
+        entity = HtmlEntities.get_entity_str(matched)
+        {behead(src, matched), lnb, prepend(context, entity), use_linky?}
+
+      _ ->
+        content
     end
   end
 
