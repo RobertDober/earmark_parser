@@ -1,6 +1,4 @@
 defmodule EarmarkParser.Helpers.RgxParser do
-  import EarmarkParser.Helpers.StringHelpers, only: [behead: 2]
-
   @moduledoc ~S"""
   Simplifying parsing with regular expressions and combinators
 
@@ -103,10 +101,7 @@ defmodule EarmarkParser.Helpers.RgxParser do
   end
 
   def parse(%Regex{} = rgx, input) do
-    case Regex.run(rgx, input) do
-      [match | _] -> {behead(input, match), match}
-      nil -> nil
-    end
+    _parse_rgx(rgx, input)
   end
 
   def parse(fun, input) when is_function(fun) do
@@ -114,9 +109,13 @@ defmodule EarmarkParser.Helpers.RgxParser do
   end
 
   defp _parse_rgx(rgx, input) do
-    case Regex.run(rgx, input) do
-      [match | _] -> {behead(input, match), match}
-      nil -> nil
+    case Regex.run(rgx, input, capture: :first, return: :index) do
+      [{0, size}] ->
+        <<match::binary-size(size), rest::binary>> = input
+        {rest, match}
+
+      _ ->
+        nil
     end
   end
 
