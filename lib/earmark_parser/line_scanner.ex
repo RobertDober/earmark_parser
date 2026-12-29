@@ -2,7 +2,7 @@ defmodule EarmarkParser.LineScanner do
   @moduledoc false
 
   alias EarmarkParser.{Helpers, Line, Options}
-  alias EarmarkParser.Helpers.HtmlMatchers
+  alias EarmarkParser.Helpers.{HtmlMatchers, HtmlParser}
   import EarmarkParser.LineScanner.Rgx
 
   # This is the re that matches the ridiculous "[id]: url title" syntax
@@ -31,6 +31,7 @@ defmodule EarmarkParser.LineScanner do
     {ial, stripped_line} = Helpers.extract_ial(line)
     {content, indent} = _count_indent(line, 0)
     lt_four? = indent < 4
+    html_tag? = !recursive && HtmlParser.complete_tag?(line)
 
     cond do
       content == "" ->
@@ -89,16 +90,16 @@ defmodule EarmarkParser.LineScanner do
 
       # Although no block tags I still think they should close a preceding para as do many other
       # implementations.
-      tag = !recursive && HtmlMatchers.void_tag(line) ->
+      tag = html_tag? && HtmlMatchers.void_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      tag = !recursive && HtmlMatchers.one_line_tag(line) ->
+      tag = html_tag? && HtmlMatchers.one_line_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      tag = !recursive && HtmlMatchers.self_closing_tag(line) ->
+      tag = html_tag? && HtmlMatchers.self_closing_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      tag = !recursive && HtmlMatchers.open_tag(line) ->
+      tag = html_tag? && HtmlMatchers.open_tag(line) ->
         %Line.HtmlOpenTag{tag: tag, content: line, indent: 0, line: line}
 
       tag = lt_four? && !recursive && HtmlMatchers.close_tag(content) ->

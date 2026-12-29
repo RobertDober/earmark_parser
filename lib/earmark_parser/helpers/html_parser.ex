@@ -14,6 +14,17 @@ defmodule EarmarkParser.Helpers.HtmlParser do
     end
   end
 
+  @doc """
+  Checks that the opening tag ends on this line, a `>` inside a quoted attribute value does not
+  end the tag. `parse_html` can only parse lines for which this is true.
+  """
+  def complete_tag?(line) do
+    case _parse_tag_head(line) do
+      {_tag, _atts, rest} -> String.contains?(rest, ">")
+      nil -> false
+    end
+  end
+
   # Parse One Tag
   # -------------
 
@@ -22,23 +33,31 @@ defmodule EarmarkParser.Helpers.HtmlParser do
   defguardp is_name_char(char)
             when is_tag_char(char) or char > 127
 
-  # Are leading and trailing "-"s ok?
   defp _parse_tag(string) do
-    <<?<, rest::binary>> = skip_spaces(string)
+    {tag, atts, rest} = _parse_tag_head(string)
+    _parse_tag_tail(rest, tag, atts)
+  end
 
-    case _parse_name(rest) do
-      {tag, rest1} when tag != "" -> _parse_atts(skip_spaces(rest1), tag, [])
+  # Parses up to, but not including, the end of the tag
+  # Are leading and trailing "-"s ok?
+  defp _parse_tag_head(string) do
+    with "<" <> rest <- skip_spaces(string),
+         {tag, rest1} when tag != "" <- _parse_name(rest) do
+      {atts, rest2} = _parse_atts(skip_spaces(rest1), [])
+      {tag, atts, rest2}
+    else
+      _ -> nil
     end
   end
 
-  defp _parse_atts(string, tag, atts) do
+  defp _parse_atts(string, atts) do
     case _parse_name(string) do
       {"", _} ->
-        _parse_tag_tail(string, tag, atts)
+        {atts, string}
 
       {name, rest} ->
         {value, rest1} = _parse_att_value(skip_spaces(rest), name)
-        _parse_atts(skip_spaces(rest1), tag, [{name, value} | atts])
+        _parse_atts(skip_spaces(rest1), [{name, value} | atts])
     end
   end
 
