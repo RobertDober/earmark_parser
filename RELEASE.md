@@ -1,3 +1,7 @@
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
+
+- Fix for [issue #183](https://github.com/RobertDober/earmark_parser/issues/183)
+Kudos for the suggested solution to [satoren](https://github.com/satoren)
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
 
