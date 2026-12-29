@@ -49,7 +49,7 @@ defmodule EarmarkParser.LineScanner.Rgx do
   end
 
   def footnote_def_matches(content) do
-    Regex.run(~r/\A \[\^([^\s\]]+)\] : \s+ (.*)/x, content)
+    Regex.run(~r/\A \[\^([^\s\]]+)\] : \s+ (.*)/ux, content)
   end
 
   # @heading ~r/\A
@@ -62,15 +62,15 @@ defmodule EarmarkParser.LineScanner.Rgx do
   end
 
   def html_close_tag_matches(content) do
-    Regex.run(~r/\A < \/ ([-\w]+?) >/x, content)
+    Regex.run(~r/\A < \/ ([-\w]+?) >/ux, content)
   end
 
   def html_comment_start_matches(content) do
-    Regex.run(~r/\A <!-- .*? \z/x, content)
+    Regex.run(~r/\A <!-- .*? \z/ux, content)
   end
 
   def html_comment_matches(content) do
-    Regex.run(~r/\A <! (?: -- .*? -- \s* )+ > \z/x, content)
+    Regex.run(~r/\A <!  -- .* -- > \z/ux, content)
   end
 
   def html_one_line_matches(content) do
