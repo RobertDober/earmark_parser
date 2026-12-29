@@ -110,7 +110,7 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
     size = byte_size(string) - 1
 
     case string do
-      <<prefix::binary-size(size), char>> when is_space(char) -> trim_trailing_spaces(prefix)
+      <<prefix::binary-size(^size), char>> when is_space(char) -> trim_trailing_spaces(prefix)
       _ -> string
     end
   end
@@ -146,7 +146,7 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
         nil
 
       size ->
-        <<tag::binary-size(size), rest::binary>> = string
+        <<tag::binary-size(^size), rest::binary>> = string
         {tag, rest}
     end
   end

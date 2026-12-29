@@ -77,7 +77,7 @@ defmodule EarmarkParser.Helpers.HtmlParser do
         _split(string, _unquoted_size(string, 0))
 
       size ->
-        <<value::binary-size(size), _quote_char, rest1::binary>> = rest
+        <<value::binary-size(^size), _quote_char, rest1::binary>> = rest
         {value, rest1}
     end
   end
@@ -137,7 +137,7 @@ defmodule EarmarkParser.Helpers.HtmlParser do
   end
 
   defp _split(string, size) do
-    <<prefix::binary-size(size), rest::binary>> = string
+    <<prefix::binary-size(^size), rest::binary>> = string
     {prefix, rest}
   end
 
