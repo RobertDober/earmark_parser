@@ -13,21 +13,17 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
            when char in ?a..?z or char in ?A..?Z or char in ?0..?9 or char in [?-, ?_]
 
   @doc "`<br>`, `<img src='...'>`, etc, anything may follow"
-  def void_tag("<" <> rest) do
-    tag = _void_prefix(rest)
-
-    if tag && String.contains?(rest, ">") do
+  def void_tag(line) do
+    with {tag, rest} when tag in @void_tags <- _open_tag(line),
+         true <- String.contains?(rest, ">") do
       tag
+    else
+      _ -> nil
     end
   end
 
-  def void_tag(_) do
-    nil
-  end
-
-  # N.B. That only the prefix is checked, thus `colgroup` is treated like `col`
   def void_tag?(tag) do
-    _void_prefix(tag) != nil
+    tag in @void_tags
   end
 
   @doc "`<tag ...>...</tag>`, anything may follow"
@@ -161,16 +157,6 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
 
   defp _tag_size(_, size) do
     size
-  end
-
-  for tag <- @void_tags do
-    defp _void_prefix(unquote(tag) <> _) do
-      unquote(tag)
-    end
-  end
-
-  defp _void_prefix(_) do
-    nil
   end
 end
 
