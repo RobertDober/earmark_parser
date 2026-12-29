@@ -1,7 +1,7 @@
 defmodule EarmarkParser.Helpers.HtmlParser do
   @moduledoc false
 
-  import EarmarkParser.LineScanner, only: [void_tag?: 1]
+  import EarmarkParser.Helpers.HtmlMatchers
 
   def parse_html(lines)
 
@@ -17,19 +17,17 @@ defmodule EarmarkParser.Helpers.HtmlParser do
   # Parse One Tag
   # -------------
 
-  defguardp is_space(char) when char in [?\s, ?\t, ?\n, ?\v, ?\f, ?\r]
-
   # Any non ASCII character is allowed in names, matching with `utf8` assures that we never
   # split a multibyte character
   defguardp is_name_char(char)
-            when char in ?a..?z or char in ?A..?Z or char in ?0..?9 or char in [?-, ?_] or char > 127
+            when is_tag_char(char) or char > 127
 
   # Are leading and trailing "-"s ok?
   defp _parse_tag(string) do
-    <<?<, rest::binary>> = _skip_spaces(string)
+    <<?<, rest::binary>> = skip_spaces(string)
 
     case _parse_name(rest) do
-      {tag, rest1} when tag != "" -> _parse_atts(_skip_spaces(rest1), tag, [])
+      {tag, rest1} when tag != "" -> _parse_atts(skip_spaces(rest1), tag, [])
     end
   end
 
@@ -39,14 +37,14 @@ defmodule EarmarkParser.Helpers.HtmlParser do
         _parse_tag_tail(string, tag, atts)
 
       {name, rest} ->
-        {value, rest1} = _parse_att_value(_skip_spaces(rest), name)
-        _parse_atts(_skip_spaces(rest1), tag, [{name, value} | atts])
+        {value, rest1} = _parse_att_value(skip_spaces(rest), name)
+        _parse_atts(skip_spaces(rest1), tag, [{name, value} | atts])
     end
   end
 
   # An attribute without a value, e.g. `disabled`, has its name as value
   defp _parse_att_value(<<?=, rest::binary>>, _name) do
-    rest |> _skip_spaces() |> _parse_value()
+    rest |> skip_spaces() |> _parse_value()
   end
 
   defp _parse_att_value(rest, name) do
@@ -124,22 +122,16 @@ defmodule EarmarkParser.Helpers.HtmlParser do
     {prefix, rest}
   end
 
-  defp _skip_spaces(<<char, rest::binary>>) when is_space(char) do
-    _skip_spaces(rest)
-  end
-
-  defp _skip_spaces(string) do
-    string
-  end
-
   defp _parse_tag_tail(string, tag, atts) do
-    tag_tail = ~r{\A .*? (/?)> \s* (.*) \z}x
+    [head, suffix] = :binary.split(string, ">")
 
-    case Regex.run(tag_tail, string) do
-      [_, closing, suffix] ->
-        suffix1 = String.replace(suffix, ~r{\s*</#{tag}>.*}, "")
-        _close_tag_tail(tag, atts, closing != "", suffix1)
-    end
+    content =
+      case suffix |> skip_spaces() |> :binary.split("</#{tag}>") do
+        [content, _] -> trim_trailing_spaces(content)
+        [content] -> content
+      end
+
+    _close_tag_tail(tag, atts, String.ends_with?(head, "/"), content)
   end
 
   defp _close_tag_tail(tag, atts, closing?, suffix) do
@@ -161,15 +153,22 @@ defmodule EarmarkParser.Helpers.HtmlParser do
   end
 
   defp _parse_rest([last_line], {tag, _} = tag_tpl, lines) do
-    case Regex.run(~r{\A\s*</#{tag}>\s*(.*)}, last_line) do
-      nil -> _tag_append(tag_tpl, [last_line | lines])
-      [_, ""] -> _tag_append(tag_tpl, lines)
-      [_, suffix] -> [_tag_append(tag_tpl, lines), suffix]
+    case last_line |> skip_spaces() |> :binary.split("</#{tag}>") do
+      ["", suffix] -> _append_suffix(_tag_append(tag_tpl, lines), skip_spaces(suffix))
+      _ -> _tag_append(tag_tpl, [last_line | lines])
     end
   end
 
   defp _parse_rest([inner_line | rest], tag_tpl, lines) do
     _parse_rest(rest, tag_tpl, [inner_line | lines])
+  end
+
+  defp _append_suffix(tag, "") do
+    tag
+  end
+
+  defp _append_suffix(tag, suffix) do
+    [tag, suffix]
   end
 
   defp _tag_append(tag_tpl, lines) do

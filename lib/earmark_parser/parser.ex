@@ -395,7 +395,7 @@ defmodule EarmarkParser.Parser do
        ) do
     {html_lines, rest} =
       Enum.split_while(lines, fn line ->
-        !(line.line =~ ~r/-->/)
+        !(line.line =~ "-->")
       end)
 
     {html_lines, rest} =

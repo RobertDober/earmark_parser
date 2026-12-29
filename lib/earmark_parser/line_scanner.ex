@@ -2,14 +2,10 @@ defmodule EarmarkParser.LineScanner do
   @moduledoc false
 
   alias EarmarkParser.{Helpers, Line, Options}
+  alias EarmarkParser.Helpers.HtmlMatchers
   import EarmarkParser.LineScanner.Rgx
 
   # This is the re that matches the ridiculous "[id]: url title" syntax
-
-  @doc false
-  def void_tag?(tag) do
-    Regex.match?(void_tag_rgx(), "<#{tag}>")
-  end
 
   def scan_lines(lines, options, recursive) do
     _lines_with_count(lines, options.line - 1)
@@ -40,10 +36,10 @@ defmodule EarmarkParser.LineScanner do
       content == "" ->
         _create_text(line, content, indent)
 
-      lt_four? && !recursive && html_comment_matches(content) ->
+      lt_four? && !recursive && HtmlMatchers.complete_comment?(content) ->
         %Line.HtmlComment{complete: true, indent: indent, line: line}
 
-      lt_four? && !recursive && html_comment_start_matches(content) ->
+      lt_four? && !recursive && HtmlMatchers.comment_start?(content) ->
         %Line.HtmlComment{complete: false, indent: indent, line: line}
 
       lt_four? && dash_ruler_matches(content) ->
@@ -93,24 +89,19 @@ defmodule EarmarkParser.LineScanner do
 
       # Although no block tags I still think they should close a preceding para as do many other
       # implementations.
-      match = !recursive && void_tag_matches(line) ->
-        [_, tag] = match
+      tag = !recursive && HtmlMatchers.void_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      match = !recursive && html_one_line_matches(line) ->
-        [_, tag] = match
+      tag = !recursive && HtmlMatchers.one_line_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      match = !recursive && html_self_closing_matches(line) ->
-        [_, tag] = match
+      tag = !recursive && HtmlMatchers.self_closing_tag(line) ->
         %Line.HtmlOneLine{tag: tag, content: line, indent: 0, line: line}
 
-      match = !recursive && html_open_tag_matches(line) ->
-        [_, tag] = match
+      tag = !recursive && HtmlMatchers.open_tag(line) ->
         %Line.HtmlOpenTag{tag: tag, content: line, indent: 0, line: line}
 
-      match = lt_four? && !recursive && html_close_tag_matches(content) ->
-        [_, tag] = match
+      tag = lt_four? && !recursive && HtmlMatchers.close_tag(content) ->
         %Line.HtmlCloseTag{tag: tag, indent: indent, line: line}
 
       match = lt_four? && id_def_matches(content) ->
@@ -288,7 +279,7 @@ defmodule EarmarkParser.LineScanner do
         [fence | _lookahead_until_match(lines, stop, options, recursive)]
 
       %Line.HtmlComment{complete: false} = html_comment ->
-        [html_comment | _lookahead_until_match(lines, ~r/-->/u, options, recursive)]
+        [html_comment | _lookahead_until_match(lines, "-->", options, recursive)]
 
       other ->
         [other | _with_lookahead(lines, options, recursive)]
@@ -303,13 +294,13 @@ defmodule EarmarkParser.LineScanner do
     []
   end
 
-  defp _lookahead_until_match([{line, lnb} | lines], regex, options, recursive) do
-    if line =~ regex do
+  defp _lookahead_until_match([{line, lnb} | lines], regex_or_string, options, recursive) do
+    if line =~ regex_or_string do
       [type_of({line, lnb}, options, recursive) | _with_lookahead(lines, options, recursive)]
     else
       [
         %{_create_text(line) | lnb: lnb}
-        | _lookahead_until_match(lines, regex, options, recursive)
+        | _lookahead_until_match(lines, regex_or_string, options, recursive)
       ]
     end
   end
