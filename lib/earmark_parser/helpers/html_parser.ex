@@ -1,7 +1,6 @@
 defmodule EarmarkParser.Helpers.HtmlParser do
   @moduledoc false
 
-  import EarmarkParser.Helpers.StringHelpers, only: [behead: 2]
   import EarmarkParser.LineScanner, only: [void_tag?: 1]
 
   def parse_html(lines)
@@ -18,31 +17,119 @@ defmodule EarmarkParser.Helpers.HtmlParser do
   # Parse One Tag
   # -------------
 
-  defp _parse_atts(string, tag, atts) do
-    quoted_attr = ~r{\A ([-\w]+) \s* = \s* (["']) (.*?) \2 \s*}x
+  defguardp is_space(char) when char in [?\s, ?\t, ?\n, ?\v, ?\f, ?\r]
 
-    case Regex.run(quoted_attr, string) do
-      [all, name, _delim, value] ->
-        _parse_atts(behead(string, all), tag, [{name, value} | atts])
-
-      _ ->
-        unquoted_attr = ~r{\A ([-\w]+) (?: \s* = \s* ([^&\s>]*))? \s*}x
-
-        case Regex.run(unquoted_attr, string) do
-          [all, name, value] -> _parse_atts(behead(string, all), tag, [{name, value} | atts])
-          [all, name] -> _parse_atts(behead(string, all), tag, [{name, name} | atts])
-          _ -> _parse_tag_tail(string, tag, atts)
-        end
-    end
-  end
+  # Any non ASCII character is allowed in names, matching with `utf8` assures that we never
+  # split a multibyte character
+  defguardp is_name_char(char)
+            when char in ?a..?z or char in ?A..?Z or char in ?0..?9 or char in [?-, ?_] or char > 127
 
   # Are leading and trailing "-"s ok?
   defp _parse_tag(string) do
-    tag_head = ~r{\A \s* <([-\w]+) \s*}x
+    <<?<, rest::binary>> = _skip_spaces(string)
 
-    case Regex.run(tag_head, string) do
-      [all, tag] -> _parse_atts(behead(string, all), tag, [])
+    case _parse_name(rest) do
+      {tag, rest1} when tag != "" -> _parse_atts(_skip_spaces(rest1), tag, [])
     end
+  end
+
+  defp _parse_atts(string, tag, atts) do
+    case _parse_name(string) do
+      {"", _} ->
+        _parse_tag_tail(string, tag, atts)
+
+      {name, rest} ->
+        {value, rest1} = _parse_att_value(_skip_spaces(rest), name)
+        _parse_atts(_skip_spaces(rest1), tag, [{name, value} | atts])
+    end
+  end
+
+  # An attribute without a value, e.g. `disabled`, has its name as value
+  defp _parse_att_value(<<?=, rest::binary>>, _name) do
+    rest |> _skip_spaces() |> _parse_value()
+  end
+
+  defp _parse_att_value(rest, name) do
+    {name, rest}
+  end
+
+  # If the closing quote is missing, the opening quote is just a part of an unquoted value
+  defp _parse_value(<<quote_char, rest::binary>> = string) when quote_char in [?", ?'] do
+    case _quoted_size(rest, quote_char, 0) do
+      nil ->
+        _split(string, _unquoted_size(string, 0))
+
+      size ->
+        <<value::binary-size(size), _quote_char, rest1::binary>> = rest
+        {value, rest1}
+    end
+  end
+
+  defp _parse_value(string) do
+    _split(string, _unquoted_size(string, 0))
+  end
+
+  defp _parse_name(string) do
+    _split(string, _name_size(string, 0))
+  end
+
+  # The `_*_size` functions return the size in bytes of the matching prefix, slicing the prefix out of
+  # the string is considerably faster than accumulating it character by character
+  defp _name_size(<<char::utf8, rest::binary>>, size) when is_name_char(char) do
+    _name_size(rest, size + _char_size(char))
+  end
+
+  defp _name_size(_, size) do
+    size
+  end
+
+  defp _quoted_size(<<quote_char, _::binary>>, quote_char, size) do
+    size
+  end
+
+  defp _quoted_size(<<char::utf8, rest::binary>>, quote_char, size) do
+    _quoted_size(rest, quote_char, size + _char_size(char))
+  end
+
+  defp _quoted_size("", _quote_char, _size) do
+    nil
+  end
+
+  defp _unquoted_size(<<char::utf8, rest::binary>>, size) when char not in [?&, ?>] and not is_space(char) do
+    _unquoted_size(rest, size + _char_size(char))
+  end
+
+  defp _unquoted_size(_, size) do
+    size
+  end
+
+  defp _char_size(char) when char < 0x80 do
+    1
+  end
+
+  defp _char_size(char) when char < 0x800 do
+    2
+  end
+
+  defp _char_size(char) when char < 0x10000 do
+    3
+  end
+
+  defp _char_size(_char) do
+    4
+  end
+
+  defp _split(string, size) do
+    <<prefix::binary-size(size), rest::binary>> = string
+    {prefix, rest}
+  end
+
+  defp _skip_spaces(<<char, rest::binary>>) when is_space(char) do
+    _skip_spaces(rest)
+  end
+
+  defp _skip_spaces(string) do
+    string
   end
 
   defp _parse_tag_tail(string, tag, atts) do
