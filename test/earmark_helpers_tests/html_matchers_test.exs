@@ -40,7 +40,7 @@ defmodule EarmarkHelpersTests.HtmlMatchersTest do
     {:close_tag, "<div>", nil},
     {:complete_comment?, "<!-- a -->", true},
     {:complete_comment?, "<!---->", true},
-    {:complete_comment?, "<!-- a -- >", true},
+    {:complete_comment?, "<!-- a -- >", false},
     {:complete_comment?, "<!-- a -- b --->", true},
     {:complete_comment?, "<!--->", false},
     {:complete_comment?, "<!-- a --> b", false},

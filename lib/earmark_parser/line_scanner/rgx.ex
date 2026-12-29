@@ -41,7 +41,7 @@ defmodule EarmarkParser.LineScanner.Rgx do
   end
 
   def footnote_def_matches(content) do
-    Regex.run(~r/\A \[\^([^\s\]]+)\] : \s+ (.*)/x, content)
+    Regex.run(~r/\A \[\^([^\s\]]+)\] : \s+ (.*)/ux, content)
   end
 
   # @heading ~r/\A

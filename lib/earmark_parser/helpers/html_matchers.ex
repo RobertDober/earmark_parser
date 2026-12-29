@@ -83,7 +83,7 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
 
   @doc "A comment that is closed at the very end of the line"
   def complete_comment?("<!--" <> rest) do
-    _ends_comment?(rest)
+    String.ends_with?(rest, "-->")
   end
 
   def complete_comment?(_) do
@@ -113,19 +113,6 @@ defmodule EarmarkParser.Helpers.HtmlMatchers do
       <<prefix::binary-size(^size), char>> when is_space(char) -> trim_trailing_spaces(prefix)
       _ -> string
     end
-  end
-
-  # Whitespace is allowed between the closing `--` and `>`
-  defp _ends_comment?(<<"--", rest::binary>>) do
-    skip_spaces(rest) == ">" || _ends_comment?(<<"-", rest::binary>>)
-  end
-
-  defp _ends_comment?(<<_, rest::binary>>) do
-    _ends_comment?(rest)
-  end
-
-  defp _ends_comment?("") do
-    false
   end
 
   # Assures that the name of the tag is complete

@@ -1,3 +1,14 @@
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
+
+- Fixes for
+  - [issue #183](https://github.com/RobertDober/earmark_parser/issues/183)
+    LimitError for long HTML Comment Prefixes
+
+  - [issue #182](https://github.com/RobertDober/earmark_parser/issues/182)
+  Crash with ">" inside HTML attributes
+
+  Kudos for the suggested solution to [satoren](https://github.com/satoren)
+
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
 
@@ -23,7 +34,7 @@ Kudos to [Lukas Backström](https://github.com/garazdawi)
 
 - Pushing min supported Elixir version to 1.15 (in accordance with ex_doc)
 
-## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.45 
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.45
 
 - [PR #167](https://github.com/RobertDober/earmark_parser/pull/167) refactoring Block structures into one file, thusly establishing
 consistency with how Line structures are coded, [c.f. Issue #166](https://github.com/RobertDober/earmark_parser/issues/166) for
@@ -64,7 +75,7 @@ for providing the necessary PR: [Avoid regexes at compile-time as they may not b
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.41 2024-07-09
 
-- [Fixed bug #154 parser crashes on inline ial after escaped char](https://github.com/RobertDober/earmark_parser/issues/154) 
+- [Fixed bug #154 parser crashes on inline ial after escaped char](https://github.com/RobertDober/earmark_parser/issues/154)
 
 - [Fixed GHA to catch warnings in tests](https://github.com/RobertDober/earmark_parser/pull/153)
     Kudos to [Kian-Meng Ang](https://github.com/kianmeng)
