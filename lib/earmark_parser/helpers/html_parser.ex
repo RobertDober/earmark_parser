@@ -52,6 +52,10 @@ defmodule EarmarkParser.Helpers.HtmlParser do
       [_, closing, suffix] ->
         suffix1 = String.replace(suffix, ~r{\s*</#{tag}>.*}, "")
         _close_tag_tail(tag, atts, closing != "", suffix1)
+
+      # The only `>` was inside an attribute value, e.g. `<div a=">"`
+      nil ->
+        _close_tag_tail(tag, atts, false, string)
     end
   end
 
