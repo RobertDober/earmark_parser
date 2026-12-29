@@ -12,6 +12,14 @@ defmodule Acceptance.Ast.EmphasisTest do
       assert as_ast(markdown) == {:ok, [ast], messages}
     end
 
+    test "preserves combining marks and emoji modifiers in emphasis" do
+      text = "Cafe\u0301 👍🏽"
+
+      for delimiter <- ["*", "_"] do
+        assert as_ast(delimiter <> text <> delimiter) == {:ok, [p(em(text))], []}
+      end
+    end
+
     test "imporatant quotes" do
       markdown = "a*\"foo\"*\n"
       ast = p(["a", em("\"foo\"")])
