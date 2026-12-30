@@ -1,5 +1,6 @@
 defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
   import EarmarkParser.Context, only: [prepend: 2]
+  import EarmarkParser.Helpers.HtmlMatchers, only: [skip_spaces: 1]
   import EarmarkParser.Helpers.HtmlParser
   import EarmarkParser.Helpers.AstHelpers, only: [annotate: 2]
 
@@ -35,11 +36,16 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
   end
 
   def render_html_comment_line(line) do
-    html_comment_start = ~r{\A\s*<!--}
-    html_comment_end = ~r{-->.*\z}
-
     line
-    |> String.replace(html_comment_start, "")
-    |> String.replace(html_comment_end, "")
+    |> _remove_comment_start()
+    |> String.split("-->", parts: 2)
+    |> hd()
+  end
+
+  defp _remove_comment_start(line) do
+    case skip_spaces(line) do
+      "<!--" <> rest -> rest
+      _ -> line
+    end
   end
 end

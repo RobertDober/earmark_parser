@@ -22,6 +22,22 @@ defmodule Acceptance.Ast.Html.PermissiveTest do
     end
   end
 
+  describe "tags starting with the name of a void tag" do
+    test "colgroup is not col" do
+      markdown = "<colgroup>\n<col>\n</colgroup>"
+      ast = [{"colgroup", [], ["<col>"], @verbatim}]
+
+      assert as_ast(markdown) == {:ok, ast, []}
+    end
+
+    test "colgroup on one line" do
+      markdown = "<colgroup><col></colgroup>"
+      ast = [{"colgroup", [], ["<col>"], @verbatim}]
+
+      assert as_ast(markdown) == {:ok, ast, []}
+    end
+  end
+
   describe "arbitrary tags" do
     # Needs a fix with issue [#326](https://github.com/pragdave/earmark/issues/326)
     test "mixture of tags (was regtest #103)" do
