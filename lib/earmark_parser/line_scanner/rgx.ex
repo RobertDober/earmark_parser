@@ -62,35 +62,38 @@ defmodule EarmarkParser.LineScanner.Rgx do
   end
 
   def html_close_tag_matches(content) do
-    Regex.run(~r/\A < \/ ([-\w]+?) >/x, content)
+    Regex.run(~r/\A < \/ ([-\w]+?) >/ux, content)
   end
 
   def html_comment_start_matches(content) do
-    Regex.run(~r/\A <!-- .*? \z/x, content)
+    Regex.run(~r/\A <!-- .*? \z/ux, content)
   end
 
   def html_comment_matches(content) do
-    Regex.run(~r/\A <! (?: -- .*? -- \s* )+ > \z/x, content)
+    case Regex.run(~r/\A \< \! -- (.*) -- \> \z/ux, content) do
+      [_, comment] -> comment
+      _ -> nil
+    end
   end
 
   def html_one_line_matches(content) do
-    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? > .* <\/\1>/x, content)
+    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? > .* <\/\1>/ux, content)
   end
 
   def html_open_tag_matches(content) do
-    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? >/x, content)
+    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? >/ux, content)
   end
 
   def html_self_closing_matches(content) do
-    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? \/> .*/x, content)
+    Regex.run(~r/\A < ([-\w]+?) (?:\s.*)? \/> .*/ux, content)
   end
 
   def set_ext_underline_matches(content) do
-    Regex.run(~r/\A (=|-)+ \s* \z/x, content)
+    Regex.run(~r/\A (=|-)+ \s* \z/ux, content)
   end
 
   def ial_matches(content) do
-    Regex.run(~r/\A {: (\s*[^}]+) } \s* \z/x, content)
+    Regex.run(~r/\A {: (\s*[^}]+) } \s* \z/ux, content)
   end
 
   @id_title_part ~S"""

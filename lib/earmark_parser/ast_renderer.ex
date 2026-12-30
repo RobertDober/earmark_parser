@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# SPDX-FileCopyrightText: 2026 Robert Dober
 defmodule EarmarkParser.AstRenderer do
   alias EarmarkParser.Block
   alias EarmarkParser.Context
@@ -54,9 +56,13 @@ defmodule EarmarkParser.AstRenderer do
     render_html_oneline(html, context, annotation)
   end
 
-  defp render_block(%Block.HtmlComment{lines: lines}, context, _loose?) do
-    lines1 = lines |> Enum.map(&render_html_comment_line/1)
-    prepend(context, emit(:comment, lines1, [], %{comment: true}))
+  defp render_block(%Block.HtmlComment{comment: comment, lines: lines}, context, _loose?) do
+    if comment do
+      prepend(context, emit(:comment, comment, [], %{comment: true}))
+    else
+      lines1 = lines |> Enum.map(&render_html_comment_line/1)
+      prepend(context, emit(:comment, lines1, [], %{comment: true}))
+    end
   end
 
   #########
@@ -268,5 +274,3 @@ defmodule EarmarkParser.AstRenderer do
     end
   end
 end
-
-# SPDX-License-Identifier: Apache-2.0

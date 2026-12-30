@@ -379,12 +379,12 @@ defmodule EarmarkParser.Parser do
   ################
 
   defp _parse(
-         [line = %Line.HtmlComment{complete: true, lnb: lnb} | rest],
+         [line = %Line.HtmlComment{complete: true, comment: comment, lnb: lnb} | rest],
          result,
          options,
          recursive
        ) do
-    _parse(rest, [%Block.HtmlComment{lines: [line.line], lnb: lnb} | result], options, recursive)
+    _parse(rest, [%Block.HtmlComment{lines: [line.line], comment: comment, lnb: lnb} | result], options, recursive)
   end
 
   defp _parse(

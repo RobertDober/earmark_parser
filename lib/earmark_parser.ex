@@ -16,6 +16,14 @@ defmodule EarmarkParser do
 
   @moduledoc ~S"""
 
+  ## Disclaimer About Untrusted Input
+
+  Although we try to make as many checks as possible, Markdown is **Inherently Insecure**
+
+  If you process untrusted input be sure to be in a sandboxed environnement.
+
+  This Parser is also not yet very secure concerning DoS attacks (WIP)
+
   ### API
 
   #### EarmarkParser.as_ast

@@ -40,8 +40,8 @@ defmodule EarmarkParser.LineScanner do
       content == "" ->
         _create_text(line, content, indent)
 
-      lt_four? && !recursive && html_comment_matches(content) ->
-        %Line.HtmlComment{complete: true, indent: indent, line: line}
+      comment = lt_four? && !recursive && html_comment_matches(content) ->
+        %Line.HtmlComment{complete: true, comment: comment, indent: indent, line: line}
 
       lt_four? && !recursive && html_comment_start_matches(content) ->
         %Line.HtmlComment{complete: false, indent: indent, line: line}

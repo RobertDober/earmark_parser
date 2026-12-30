@@ -1,3 +1,10 @@
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
+
+- Fixes [#183 System Limit on long HTML comment prefixes](https://github.com/RobertDober/earmark_parser/issues/183)
+
+- Important Updates in docs
+  - Disclaimer about Untrusted Input
+  - Contribution Guidelines forbidding AI usage
 
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.49 2026-12-20
 

@@ -62,7 +62,7 @@ defmodule EarmarkParser.Line do
 
   defmodule HtmlComment do
     @moduledoc false
-    defstruct(annotation: nil, lnb: 0, line: "", indent: -1, complete: true)
+    defstruct(annotation: nil, lnb: 0, comment: "", line: "", indent: -1, complete: true)
   end
 
   defmodule HtmlOneLine do

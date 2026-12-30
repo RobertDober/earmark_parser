@@ -35,10 +35,11 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
   end
 
   def render_html_comment_line(line) do
-    html_comment_start = ~r{\A\s*<!--}
-    html_comment_end = ~r{-->.*\z}
+    html_comment_start = ~r{\A\s*<!--}u
+    html_comment_end = ~r{-->.*\z}u
 
     line
+    # |> IO.inspect(label: "\n")
     |> String.replace(html_comment_start, "")
     |> String.replace(html_comment_end, "")
   end
