@@ -51,7 +51,7 @@ defmodule EarmarkParser.Block do
 
   defmodule HtmlOneline do
     @moduledoc false
-    defstruct lnb: 0, annotation: nil, attrs: nil, html: ""
+    defstruct lnb: 0, annotation: nil, attrs: nil, html: "", warning: nil
   end
 
   defmodule Html do

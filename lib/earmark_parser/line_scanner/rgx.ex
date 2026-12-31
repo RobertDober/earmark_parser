@@ -155,11 +155,11 @@ defmodule EarmarkParser.LineScanner.Rgx do
   end
 
   def table_line_matches(content) do
-    Regex.run(~r/\A \| (?: [^|]+ \|)+ \s* \z/x, content)
+    Regex.run(~r/\A \| (?: [^|]+ \|)+ \s* \z/ux, content)
   end
 
   def underline_ruler_matches(content) do
-    Regex.run(~r/\A (?:_\s?){3,} \z/x, content)
+    Regex.run(~r/\A (?:_\s?){3,} \z/ux, content)
   end
 
   @void_tags ~w{area base br col embed hr img input link meta param source track wbr}

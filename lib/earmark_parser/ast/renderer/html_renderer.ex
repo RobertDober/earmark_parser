@@ -2,6 +2,7 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
   import EarmarkParser.Context, only: [prepend: 2]
   import EarmarkParser.Helpers.HtmlParser
   import EarmarkParser.Helpers.AstHelpers, only: [annotate: 2]
+  import EarmarkParser.Message, only: [add_message: 2]
 
   @moduledoc false
 
@@ -9,7 +10,7 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
   def render_html_block(lines, context, annotation)
 
   def render_html_block(lines, context, annotation) do
-    [tag] = parse_html(lines)
+    {[tag], error} = parse_html(lines)
 
     tag_ =
       if annotation do
@@ -18,11 +19,21 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
         tag
       end
 
-    prepend(context, tag_)
+    if error do
+      options1 =
+        add_message(
+          context.options,
+          {:warning, context.options.line, error}
+        )
+
+      %{context | options: options1} |> prepend(tag_)
+    else
+      prepend(context, tag_)
+    end
   end
 
   def render_html_oneline([line | _], context, annotation \\ []) do
-    [tag | rest] = parse_html([line])
+    {[tag | rest], error} = parse_html([line])
 
     tag_ =
       if annotation do
@@ -31,7 +42,17 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
         tag
       end
 
-    prepend(context, [tag_ | rest])
+    if error do
+      options1 =
+        add_message(
+          context.options,
+          {:warning, context.options.line, error}
+        )
+
+      %{context | options: options1} |> prepend([tag_ | rest])
+    else
+      prepend(context, [tag_ | rest])
+    end
   end
 
   def render_html_comment_line(line) do
@@ -39,7 +60,6 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
     html_comment_end = ~r{-->.*\z}u
 
     line
-    # |> IO.inspect(label: "\n")
     |> String.replace(html_comment_start, "")
     |> String.replace(html_comment_end, "")
   end

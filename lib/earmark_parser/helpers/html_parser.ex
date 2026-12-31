@@ -8,10 +8,10 @@ defmodule EarmarkParser.Helpers.HtmlParser do
 
   def parse_html([tag_line | rest]) do
     case _parse_tag(tag_line) do
-      {:ok, tag, ""} -> [_parse_rest(rest, tag, [])]
-      {:ok, tag, suffix} -> [_parse_rest(rest, tag, [suffix])]
-      {:ext, tag, ""} -> [_parse_rest(rest, tag, [])]
-      {:ext, tag, suffix} -> [_parse_rest(rest, tag, []), [suffix]]
+      {:ok, tag, "", error} -> {[_parse_rest(rest, tag, [])], error}
+      {:ok, tag, suffix, error} -> {[_parse_rest(rest, tag, [suffix])], error}
+      {:ext, tag, "", error} -> {[_parse_rest(rest, tag, [])], error}
+      {:ext, tag, suffix, error} -> {[_parse_rest(rest, tag, []), [suffix]], error}
     end
   end
 
@@ -38,12 +38,14 @@ defmodule EarmarkParser.Helpers.HtmlParser do
 
   # Are leading and trailing "-"s ok?
   defp _parse_tag(string) do
-    tag_head = ~r{\A \s* <([-\w]+) \s*}x
+    tag_head = ~r{\A \s* <([-\w]+) \s*}ux
 
     case Regex.run(tag_head, string) do
       [all, tag] -> _parse_atts(behead(string, all), tag, [])
     end
   end
+
+  defp _parse_tag_tail(string, tag, atts)
 
   defp _parse_tag_tail(string, tag, atts) do
     tag_tail = ~r{\A .*? (/?)> \s* (.*) \z}x
@@ -52,14 +54,23 @@ defmodule EarmarkParser.Helpers.HtmlParser do
       [_, closing, suffix] ->
         suffix1 = String.replace(suffix, ~r{\s*</#{tag}>.*}, "")
         _close_tag_tail(tag, atts, closing != "", suffix1)
+
+      nil ->
+        _close_tag_tail(
+          tag,
+          atts,
+          false,
+          string,
+          "Missing closing > for #{tag}, treated as HTML tag anyway, line may be corrupt"
+        )
     end
   end
 
-  defp _close_tag_tail(tag, atts, closing?, suffix) do
+  defp _close_tag_tail(tag, atts, closing?, suffix, error \\ nil) do
     if closing? || void_tag?(tag) do
-      {:ext, {tag, Enum.reverse(atts)}, suffix}
+      {:ext, {tag, Enum.reverse(atts)}, suffix, error}
     else
-      {:ok, {tag, Enum.reverse(atts)}, suffix}
+      {:ok, {tag, Enum.reverse(atts)}, suffix, error}
     end
   end
 
