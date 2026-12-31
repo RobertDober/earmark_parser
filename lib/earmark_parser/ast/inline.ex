@@ -38,6 +38,7 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   defp _convert(src, current_lnb, context, use_linky?) do
+    # IO.inspect(src, label: "\n>>>_convert")
     {src1, lnb1, context1, use_linky1?} = _convert_next(src, current_lnb, context, use_linky?)
     _convert(src1, lnb1, context1, use_linky1?)
   end
@@ -78,6 +79,11 @@ defmodule EarmarkParser.Ast.Inline do
     all_converters()
     |> Enum.find_value(fn {_converter_name, converter} ->
       converter.({src, lnb, context, use_linky?})
+      # case converter.({src, lnb, context, use_linky?}) do
+      # {src, _, _, _} = result -> # IO.inspect(src, label: "\nXcuted " <> inspect(converter_name))
+      #                           result
+      # _ -> nil
+      # end
     end)
   end
 
@@ -206,11 +212,12 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_em({src, _, _, _} = conv_tuple) do
+    # emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}m
     ul_em_parser =
       P.seq([
         P.ignore("_"),
         &P.many_up_to(
-          P.opt(["__", "."]),
+          P.opt(["__", ".", "\n"]),
           &1,
           stop_at: "_\\b",
           discard: true
@@ -221,13 +228,15 @@ defmodule EarmarkParser.Ast.Inline do
       P.seq([
         P.ignore("\\*"),
         &P.many_up_to(
-          P.opt(["\\*\\*", "."]),
+          P.opt(["\\*\\*", ".", "\n"]),
           &1,
           stop_at: "\\*(?!\\*)",
           discard: true
         )
       ])
 
+    # if match = Regex.run(emphasis_rgx, src) do
+    #   _converter_for_simple_tag(conv_tuple, match, "em")
     case P.parse(P.opt([ul_em_parser, star_em_parser]), src) do
       nil -> nil
       parsed -> _converter_for_parsed_simple_tag(conv_tuple, parsed, "em")

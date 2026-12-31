@@ -95,6 +95,8 @@ defmodule EarmarkParser.Helpers.RgxParser do
 
   def parse(str, input) when is_binary(str) do
     rgx = Regex.compile!("\\A#{str}", "mu")
+    # {input, rgx}  |>  IO.inspect(label: "\n<<<parse: ")
+    #  |> IO.inspect(label: "\n>>>parse: ")
     _parse_rgx(rgx, input)
   end
 
@@ -177,6 +179,16 @@ defmodule EarmarkParser.Helpers.RgxParser do
     &ignore(rgx, &1)
   end
 
+  @doc false
+  def dbg(parser, name \\ "anon") do
+    fn input ->
+      IO.inspect(input, label: "\n>>> " <> name)
+
+      parse(parser, input)
+      |> IO.inspect(label: "\n<<< " <> name)
+    end
+  end
+
   @doc """
   Like a peg combinator many
 
@@ -250,34 +262,47 @@ defmodule EarmarkParser.Helpers.RgxParser do
     min = Keyword.get(options, :min, 1)
     stop_at = Keyword.fetch!(options, :stop_at)
     discard = Keyword.get(options, :discard, false)
-    _many_up_to(rgx, input, min, stop_at, discard)
+    dbg = Keyword.get(options, :dbg)
+    _dbg(input, dbg, ">>>")
+    _many_up_to(rgx, input, min, stop_at, discard, dbg)
   end
 
-  defp _many_up_to(rgx, input, min, stop_at, discard, result \\ [])
+  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result \\ [])
   # If we run into end of input without having seen the stop at we must fail
-  defp _many_up_to(_, "", _, _, _, _) do
+  defp _many_up_to(_, "", _, _, _, _, _) do
     nil
   end
 
   # If min < 1 we can succeed if we are looking at stop_at
-  defp _many_up_to(rgx, input, min, stop_at, discard, result) when min < 1 do
+  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result) when min < 1 do
     case parse(stop_at, input) do
-      nil -> _continue_many_up_to(rgx, input, min, stop_at, discard, result)
+      nil -> _continue_many_up_to(rgx, input, min, stop_at, discard, dbg, result)
       stop_parsed -> _stop_many_up_to(discard, stop_parsed, result)
     end
   end
 
-  defp _many_up_to(rgx, input, min, stop_at, discard, result) do
+  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result) do
     case parse(rgx, input) do
       nil -> nil
-      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, [result, parsed])
+      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, dbg, [result, parsed])
     end
+    |> _dbg(dbg, ">>>")
   end
 
-  defp _continue_many_up_to(rgx, input, min, stop_at, discard, result) do
+  defp _dbg(result, dbg, pfx)
+
+  defp _dbg(result, nil, _) do
+    result
+  end
+
+  defp _dbg(result, name, pfx) do
+    result |> IO.inspect(label: "\n" <> pfx <> name)
+  end
+
+  defp _continue_many_up_to(rgx, input, min, stop_at, discard, dbg, result) do
     case parse(rgx, input) do
       nil -> nil
-      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, [result, parsed])
+      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, dbg, [result, parsed])
     end
   end
 
