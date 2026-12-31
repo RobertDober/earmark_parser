@@ -1,5 +1,8 @@
 ## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
 
+- Partial fix for [#181 multiline em regression and performance](https://github.com/RobertDober/earmark_parser/issues/181)
+  the multiline em works again, but performance will be addressed in [#185 Possible DoS attacks](https://github.com/RobertDober/earmark_parser/issues/185)
+
 - Fixes [#183 System Limit on long HTML comment prefixes](https://github.com/RobertDober/earmark_parser/issues/183)
 
 - Important Updates in docs
