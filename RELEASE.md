@@ -1,4 +1,4 @@
-## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 %date
+## [EarmarkParser](https://hex.pm/packages/earmark_parser) 1.4.50 Happy New Year Release (2027)
 
 - Partial fix for [#181 multiline em regression and performance](https://github.com/RobertDober/earmark_parser/issues/181)
   the multiline em works again, but performance will be addressed in [#185 Possible DoS attacks](https://github.com/RobertDober/earmark_parser/issues/185)
@@ -6,6 +6,11 @@
 - Fixes [#182 Crash on certain unclosed html tags](https://github.com/RobertDober/earmark_parser/issues/182)
 
 - Fixes [#183 System Limit on long HTML comment prefixes](https://github.com/RobertDober/earmark_parser/issues/183)
+
+- Fixes [#185 Various DoS attack vulnerabilities](https://github.com/RobertDober/earmark_parser/issues/185) and also 
+  the remainder of [#181 multiline em regression and performance](https://github.com/RobertDober/earmark_parser/issues/181)
+
+  Credit to Vadim Toptunov (@VadimToptunov) for the discovery
 
 - Important Updates in docs
   - Disclaimer about Untrusted Input

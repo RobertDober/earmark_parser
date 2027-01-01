@@ -32,7 +32,7 @@ Enum.each(runs, fn run ->
   f = Map.fetch!(available_runs, run)
   IO.puts(run)
   # for n <- [500, 1000, 2000, 4000] do
-  for n <- [1000, 1500] do
+  for n <- [1000, 2000, 4000] do
     i = f.(n)
     IO.puts("  bytes=#{byte_size(i)} time=#{inspect CheckRuntime.timed(i)}")
   end

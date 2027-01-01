@@ -174,9 +174,12 @@ defmodule EarmarkParser.Ast.Inline do
 
   def converter_for_footnote({src, lnb, context, use_linky?}) do
     if use_linky? && context.options.footnotes do
-      link_text = ~S{(?:\[[^]]*\]|[^][]|\])*}
+      link_text_rgx = ~r/\A \[ \^ 
+        ((?: \[ .*? \] | [^][] | \])*)
+      \]
+        /ux
 
-      case Regex.run(~r{^\[\^(#{link_text})\]}, src) do
+      case Regex.run(link_text_rgx, src) do
         [match, id] -> convert_footnote(match, id, src, lnb, context, use_linky?)
         _ -> nil
       end
@@ -353,6 +356,17 @@ defmodule EarmarkParser.Ast.Inline do
 
   @spec converter_for_text(conversion_data()) :: conversion_data()
   def converter_for_text({src, lnb, context, _}) do
+    case check_for_dos(src) do
+      nil ->
+        _convert_for_text(src, lnb, context)
+
+      [matched] ->
+        context1 = Context.add_message(context, {:error, lnb, "potenial dos attack detected, not rendering line"})
+        {behead(src, matched), lnb, prepend(context1, matched), false}
+    end
+  end
+
+  defp _convert_for_text(src, lnb, context) do
     line_ending = ~r{\r\n?|\n}
 
     matched =
@@ -365,6 +379,15 @@ defmodule EarmarkParser.Ast.Inline do
     ast = hard_line_breaks(matched, context.options.gfm)
     ast = walk_ast(ast, &gruber_line_breaks/1)
     {behead(src, matched), lnb + line_count - 1, prepend(context, ast), true}
+  end
+
+  defp check_for_dos(src) do
+    try do
+      catch_rgx = ~r/\A (?: \[ .*? \] ){21}+/ux
+      Regex.run(catch_rgx, src)
+    rescue
+      SystemLimitError -> [src]
+    end
   end
 
   ######################

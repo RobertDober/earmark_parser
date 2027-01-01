@@ -48,4 +48,19 @@ defmodule Test.Acceptance.Regressions.I185DosVulnerabilitiesTest do
       assert ast_from_md("_" <> input <> "_") == [expected]
     end
   end
+
+  describe "general DoS attack on text" do
+    test "just tolerated" do
+      input = String.duplicate("[^âlpha]", 20)
+      {:ok, ast, []} = as_ast(input)
+      assert ast == [p(input)]
+    end
+
+    test "too much is too much" do
+      input = String.duplicate("[^âlpha]", 21)
+      {:error, ast, messages} = as_ast(input)
+      assert messages == [{:error, 1, "potenial dos attack detected, not rendering line"}]
+      assert ast == [p(input)]
+    end
+  end
 end

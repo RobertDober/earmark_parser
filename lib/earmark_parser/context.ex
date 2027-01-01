@@ -144,7 +144,10 @@ defmodule EarmarkParser.Context do
     rule_updates =
       if options.gfm do
         rules = [
-          text: ~r{^[\s\S]+?(?=~~|[\\<!\[_*`#{math}#{subsup}]|https?://| \{2,\}\n|$)}
+          # text: ~r{^[\s\S]+?(?=~~|[\\<!\[_*`#{math}#{subsup}]|https?://| \{2,\}\n|$)}
+          text: ~r{
+            \A[\s\S]+?(?=~~|[\\<!\[_*`#{math}#{subsup}]|https?://| \{2,\}\n|$)
+              }ux
         ]
 
         if options.breaks do
