@@ -103,7 +103,7 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_autolink({src, lnb, context, use_linky?}) do
-    autolink_rgx = ~r{^<([^ >]+(@|:\/)[^ >]+)>}
+    autolink_rgx = ~r/\A < ( [^ @\/>]+ (@|:\/) [^ >]+ )>/ux
 
     if match = Regex.run(autolink_rgx, src) do
       [match, link, protocol] = match

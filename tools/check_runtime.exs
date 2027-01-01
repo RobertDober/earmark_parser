@@ -14,17 +14,26 @@ defmodule CheckRuntime do
   end
 end
 
-for {name, g} <- [
-  {"emphasis",  fn n -> String.duplicate("_a", n) end},
-  {"brackets",  fn n -> String.duplicate("[", n) <> String.duplicate("]", n) end},
-  {"autolink",  fn n -> String.duplicate("<http://", n) end},
-  {"footnote",  fn n -> String.duplicate("[^a]", n) end},
-  {"link_ref",  fn n -> String.duplicate("[a]", n) end}
-] do
-  IO.puts(name)
+runs = case System.argv() do
+  [] -> ~W[emphasis brackets autolink footnote link_ref]
+  args -> args
+end
+
+ 
+available_runs = %{
+  "emphasis" =>  fn n -> String.duplicate("_a", n) end,
+  "brackets" =>  fn n -> String.duplicate("[", n) <> String.duplicate("]", n) end,
+  "autolink" =>  fn n -> String.duplicate("<http://", n) end,
+  "footnote" =>  fn n -> String.duplicate("[^a]", n) end,
+  "link_ref" =>  fn n -> String.duplicate("[a]", n) end
+}
+
+Enum.each(runs, fn run ->
+  f = Map.fetch!(available_runs, run)
+  IO.puts(run)
   # for n <- [500, 1000, 2000, 4000] do
-  for n <- [500, 1000] do
-    i = g.(n)
+  for n <- [1000, 1500] do
+    i = f.(n)
     IO.puts("  bytes=#{byte_size(i)} time=#{inspect CheckRuntime.timed(i)}")
   end
-end
+end)
