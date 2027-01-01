@@ -220,7 +220,6 @@ defmodule EarmarkParser.Ast.Inline do
   end
 
   def converter_for_em({src, _, _, _} = conv_tuple) do
-    # emphasis_rgx = ~r{\A\b_((?:__|[\s\S])+?)_\b|^\*((?:\*\*|[\s\S])+?)\*(?!\*)}m
     ul_em_parser =
       P.seq([
         P.ignore("_"),
@@ -228,7 +227,8 @@ defmodule EarmarkParser.Ast.Inline do
           P.opt(["__", ".", "\n"]),
           &1,
           stop_at: "_\\b",
-          discard: true
+          discard: true,
+          max: 31
         )
       ])
 
@@ -239,12 +239,11 @@ defmodule EarmarkParser.Ast.Inline do
           P.opt(["\\*\\*", ".", "\n"]),
           &1,
           stop_at: "\\*(?!\\*)",
-          discard: true
+          discard: true,
+          max: 31
         )
       ])
 
-    # if match = Regex.run(emphasis_rgx, src) do
-    #   _converter_for_simple_tag(conv_tuple, match, "em")
     case P.parse(P.opt([ul_em_parser, star_em_parser]), src) do
       nil -> nil
       parsed -> _converter_for_parsed_simple_tag(conv_tuple, parsed, "em")

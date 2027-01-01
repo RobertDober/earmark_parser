@@ -13,6 +13,28 @@ defmodule Test.EarmarkHelpersTests.RgxParser.RgxParserUnitTest do
     end
   end
 
+  describe "many_up_to" do
+    test "stopping at and keeping it" do
+      assert many_up_to(~r/\A[[:alpha:]]/, "bcdaax", stop_at: "a") == {"ax", "bcda"}
+    end
+
+    test "stopping at and removing it" do
+      assert many_up_to(~r/\A[[:alpha:]]/, "bcdaax", stop_at: "a", discard: true) == {"ax", "bcd"}
+    end
+
+    test "min requirement not satisfied -> stop_at ignored" do
+      assert many_up_to(~r/\A[[:alpha:]]/, "bcdaax", stop_at: "a", discard: true, min: 4) == {"x", "bcda"}
+    end
+
+    test "min requirement w/o match -> fails" do
+      assert many_up_to(~r/\A[[:alpha:]]/, "bcd a", stop_at: "a", min: 4) == nil
+    end
+
+    test "max cuts off" do
+      assert many_up_to(~r/\A[[:alpha:]]/, "bcdxaa", stop_at: "a", max: 4) == {"aa", "bcdx"}
+    end
+  end
+
   describe "utf8" do
     test "été" do
       assert parse("é", "été") == {"té", "é"}

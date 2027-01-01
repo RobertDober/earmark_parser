@@ -263,28 +263,43 @@ defmodule EarmarkParser.Helpers.RgxParser do
     stop_at = Keyword.fetch!(options, :stop_at)
     discard = Keyword.get(options, :discard, false)
     dbg = Keyword.get(options, :dbg)
+    max = Keyword.get(options, :max, 0)
+
+    if max > 0 && min > max do
+      raise ArgumentError, "min > max, parser cannot succeed"
+    end
+
     _dbg(input, dbg, ">>>")
-    _many_up_to(rgx, input, min, stop_at, discard, dbg)
+    _many_up_to(rgx, input, min, max, stop_at, discard, dbg)
   end
 
-  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result \\ [])
+  defp _many_up_to(rgx, input, min, max, stop_at, discard, dbg, result \\ [])
   # If we run into end of input without having seen the stop at we must fail
-  defp _many_up_to(_, "", _, _, _, _, _) do
+  defp _many_up_to(_, "", _, _, _, _, _, _) do
     nil
   end
 
-  # If min < 1 we can succeed if we are looking at stop_at
-  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result) when min < 1 do
+  defp _many_up_to(_rgx, input, _min, 1, stop_at, discard, _dbg, result) do
     case parse(stop_at, input) do
-      nil -> _continue_many_up_to(rgx, input, min, stop_at, discard, dbg, result)
+      nil -> nil
+      stop_parsed -> _stop_many_up_to(discard, stop_parsed, result)
+    end
+
+    {input, IO.chardata_to_string(result)}
+  end
+
+  # If min < 1 we can succeed if we are looking at stop_at
+  defp _many_up_to(rgx, input, min, max, stop_at, discard, dbg, result) when min < 1 do
+    case parse(stop_at, input) do
+      nil -> _continue_many_up_to(rgx, input, min, max, stop_at, discard, dbg, result)
       stop_parsed -> _stop_many_up_to(discard, stop_parsed, result)
     end
   end
 
-  defp _many_up_to(rgx, input, min, stop_at, discard, dbg, result) do
+  defp _many_up_to(rgx, input, min, max, stop_at, discard, dbg, result) do
     case parse(rgx, input) do
       nil -> nil
-      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, dbg, [result, parsed])
+      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, max, stop_at, discard, dbg, [result, parsed])
     end
     |> _dbg(dbg, ">>>")
   end
@@ -299,10 +314,10 @@ defmodule EarmarkParser.Helpers.RgxParser do
     result |> IO.inspect(label: "\n" <> pfx <> name)
   end
 
-  defp _continue_many_up_to(rgx, input, min, stop_at, discard, dbg, result) do
+  defp _continue_many_up_to(rgx, input, min, max, stop_at, discard, dbg, result) do
     case parse(rgx, input) do
       nil -> nil
-      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, stop_at, discard, dbg, [result, parsed])
+      {rest, parsed} -> _many_up_to(rgx, rest, min - 1, max - 1, stop_at, discard, dbg, [result, parsed])
     end
   end
 

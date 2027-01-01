@@ -40,4 +40,12 @@ defmodule Test.Acceptance.Regressions.I185DosVulnerabilitiesTest do
       String.duplicate("[", n) <> String.duplicate("]", n)
     end
   end
+
+  describe "em" do
+    test "a non regression _" do
+      input = "a_bc_d\n_e_f_g\n_hi"
+      expected = p(tag("em", input))
+      assert ast_from_md("_" <> input <> "_") == [expected]
+    end
+  end
 end
