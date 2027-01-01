@@ -9,7 +9,7 @@ defmodule EarmarkParser.MixProject do
     # {:credo, "~> 1.7.5", only: [:dev]},
     {:dialyxir, "~> 1.4.7", only: [:dev], runtime: false},
     {:earmark_ast_dsl, "~> 0.3.7", only: [:test]},
-    {:excoveralls, "~> 0.18.3", only: [:test]},
+    {:excoveralls, "~> 0.18.5", only: [:test]},
     {:extractly, "~> 0.5.3", only: [:dev]},
     {:floki, "~> 0.36", only: [:dev, :test]}
   ]
