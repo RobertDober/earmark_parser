@@ -1,5 +1,6 @@
 defmodule EarmarkParser.Context do
   alias EarmarkParser.Options
+  import EarmarkParser.Message, only: [add_message: 2]
 
   @type t :: %__MODULE__{
           options: Options.t(),
@@ -27,7 +28,7 @@ defmodule EarmarkParser.Context do
   end
 
   @doc false
-  def prepend(context1, ast_or_context, context2_or_nil \\ nil)
+  def prepend(context1, ast_or_context, context2_or_error_or_nil \\ nil)
 
   def prepend(%__MODULE__{} = context1, %__MODULE__{} = context2, nil) do
     context1
@@ -43,6 +44,12 @@ defmodule EarmarkParser.Context do
   def prepend(%__MODULE__{} = context1, ast, %__MODULE__{} = context2) do
     context1
     |> _merge_contexts(context2)
+    |> _prepend(ast)
+  end
+
+  def prepend(%__MODULE__{} = context1, ast, {error, message}) do
+    context1
+    |> add_message({error, context1.options.line, message})
     |> _prepend(ast)
   end
 

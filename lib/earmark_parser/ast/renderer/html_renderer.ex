@@ -1,8 +1,7 @@
 defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
-  import EarmarkParser.Context, only: [prepend: 2]
+  import EarmarkParser.Context, only: [prepend: 3]
   import EarmarkParser.Helpers.HtmlParser
   import EarmarkParser.Helpers.AstHelpers, only: [annotate: 2]
-  import EarmarkParser.Message, only: [add_message: 2]
 
   @moduledoc false
 
@@ -19,17 +18,7 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
         tag
       end
 
-    if error do
-      options1 =
-        add_message(
-          context.options,
-          {:warning, context.options.line, error}
-        )
-
-      %{context | options: options1} |> prepend(tag_)
-    else
-      prepend(context, tag_)
-    end
+    prepend(context, tag_, error)
   end
 
   def render_html_oneline([line | _], context, annotation \\ []) do
@@ -42,17 +31,7 @@ defmodule EarmarkParser.Ast.Renderer.HtmlRenderer do
         tag
       end
 
-    if error do
-      options1 =
-        add_message(
-          context.options,
-          {:warning, context.options.line, error}
-        )
-
-      %{context | options: options1} |> prepend([tag_ | rest])
-    else
-      prepend(context, [tag_ | rest])
-    end
+    prepend(context, [tag_ | rest], error)
   end
 
   def render_html_comment_line(line) do

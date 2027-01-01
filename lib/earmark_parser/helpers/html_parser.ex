@@ -61,7 +61,7 @@ defmodule EarmarkParser.Helpers.HtmlParser do
           atts,
           false,
           string,
-          "Missing closing > for #{tag}, treated as HTML tag anyway, line may be corrupt"
+          {:warning, "Missing closing > for #{tag}, treated as HTML tag anyway, line may be corrupt"}
         )
     end
   end
