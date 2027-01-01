@@ -1,6 +1,5 @@
 defmodule EarmarkParser.Context do
   alias EarmarkParser.Options
-  import EarmarkParser.Message, only: [add_message: 2]
 
   @type t :: %__MODULE__{
           options: Options.t(),
@@ -20,6 +19,12 @@ defmodule EarmarkParser.Context do
   ##############################################################################
   # Handle adding option specific rules and processors                         #
   ##############################################################################
+
+  @doc false
+  def add_message(%__MODULE__{} = context, message) do
+    options1 = %{context.options | messages: MapSet.put(context.options.messages, message)}
+    %{context | options: options1}
+  end
 
   @doc false
   def modify_value(%__MODULE__{value: value} = context, fun) do

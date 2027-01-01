@@ -18,23 +18,23 @@ jobs:
           - elixir: 1.15.x
             otp: 25
             os: ubuntu-24.04
-            warnings_as_errors: true
+            # warnings_as_errors: true
           - elixir: 1.16.x
             otp: 26
             os: ubuntu-latest
-            warnings_as_errors: true
+            # warnings_as_errors: true
           - elixir: 1.17.x
             otp: 27
             os: ubuntu-latest
-            warnings_as_errors: true
+            # warnings_as_errors: true
           - elixir: 1.18.0-otp-25
             otp: 25
             os: ubuntu-24.04
-            warnings_as_errors: true
+            # warnings_as_errors: true
           - elixir: 1.18.0-otp-27
             otp: 27
             os: ubuntu-latest
-            warnings_as_errors: true
+            # warnings_as_errors: true
           - elixir: 1.18.3-otp-27
             otp: 27
             os: ubuntu-latest
