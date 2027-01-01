@@ -124,22 +124,30 @@ defmodule EarmarkParser.Ast.Inline do
 
   def converter_for_link_and_image({src, lnb, context, use_linky?}) do
     if use_linky? do
-      match = LinkParser.parse_link(src, lnb)
+      case LinkParser.parse_link(src, lnb) do
+        {:error, error_message, matched} ->
+          context1 = Context.add_message(context, error_message)
+          {behead(src, matched), lnb, prepend(context1, matched), use_linky?}
 
-      if match do
-        {match1, text, href, title, link_or_img} = match
+        nil ->
+          nil
 
-        out =
-          case link_or_img do
-            :link -> output_link(context, text, href, title, lnb)
-            :wikilink -> maybe_output_wikilink(context, text, href, title, lnb)
-            :image -> render_image(text, href, title)
-          end
-
-        if out do
-          {behead(src, match1), lnb, prepend(context, out), use_linky?}
-        end
+        matched ->
+          _convert_for_link_and_image(matched, src, lnb, context, use_linky?)
       end
+    end
+  end
+
+  defp _convert_for_link_and_image({match1, text, href, title, link_or_img}, src, lnb, context, use_linky?) do
+    out =
+      case link_or_img do
+        :link -> output_link(context, text, href, title, lnb)
+        :wikilink -> maybe_output_wikilink(context, text, href, title, lnb)
+        :image -> render_image(text, href, title)
+      end
+
+    if out do
+      {behead(src, match1), lnb, prepend(context, out), use_linky?}
     end
   end
 

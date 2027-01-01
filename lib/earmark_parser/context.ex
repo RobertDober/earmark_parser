@@ -58,6 +58,12 @@ defmodule EarmarkParser.Context do
     |> _prepend(ast)
   end
 
+  def prepend(%__MODULE__{} = context1, ast, {error, lnb, message}) do
+    context1
+    |> add_message({error, lnb, message})
+    |> _prepend(ast)
+  end
+
   defp _merge_contexts(
          %__MODULE__{referenced_footnote_ids: orig} = context1,
          %__MODULE__{referenced_footnote_ids: new} = context2

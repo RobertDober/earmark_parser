@@ -27,6 +27,16 @@ defmodule EarmarkParser.Parser.LinkParser do
 
   @doc false
   def parse_link(src, lnb) do
+    case Regex.run(~r/\A\[{11,}/u, src) do
+      [brackets] ->
+        {:error, {:error, lnb, "Possible DoS on runaway parsing of links, input rendered verbatim"}, brackets}
+
+      _ ->
+        _parse_link(src, lnb)
+    end
+  end
+
+  defp _parse_link(src, lnb) do
     case parse!(src,
            lexer: :earmark_parser_link_text_lexer,
            parser: :earmark_parser_link_text_parser
